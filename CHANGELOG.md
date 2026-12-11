@@ -5,6 +5,8 @@ release notes in `gradle/release-notes/<mod_version>.md`.
 
 ## Unreleased
 
+- Replace project and embedded icons with deterministic plain typography.
+
 ### Fixed
 
 - Adapt Minecraft 26.4 command strings and dynamic server suggestions to its native serializable descriptors, retaining legacy Brigadier types and suggestion callbacks.
