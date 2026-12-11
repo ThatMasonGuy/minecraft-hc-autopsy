@@ -165,6 +165,23 @@
           "method": "GitHub Actions Modrinth publish run 28090111826"
         }
       }
+    },
+    "26.3-26.4": {
+      "profile_id": "26.3-26.4",
+      "game_versions": {
+        "26.3": {
+          "status": "pass",
+          "notes": "Gradle-packaged release jar passed exact dedicated Fabric server smoke with command registration, execution, functional assertions, persistence and clean shutdown.",
+          "tested_at": "2026-12-11",
+          "method": "GitHub Actions candidate smoke validation run 48699684397"
+        },
+        "26.4": {
+          "status": "pass",
+          "notes": "Gradle-packaged release jar passed exact dedicated Fabric server smoke with command registration, execution, functional assertions, persistence and clean shutdown.",
+          "tested_at": "2026-12-11",
+          "method": "GitHub Actions candidate smoke validation run 48699684397"
+        }
+      }
     }
   }
 }

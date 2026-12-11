@@ -5,6 +5,7 @@ import net.minecraft.commands.CommandSourceStack;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * Bridges the pre-1.21.11 integer command permission API and the newer
@@ -53,6 +54,30 @@ public final class ServerPermissionCompat {
     );
 
     private ServerPermissionCompat() {
+    }
+
+    /**
+     * Minecraft 26.4 command trees only accept native permission providers or
+     * Fabric permission predicates. Use the vanilla gamemaster requirement on
+     * runtimes that expose it; keep the legacy permission adapter otherwise.
+     */
+    @SuppressWarnings("unchecked")
+    public static Predicate<CommandSourceStack> adminCommandPredicate() {
+        try {
+            Class<?> permissionType = Class.forName("net.minecraft.server.permissions.Permission");
+            Class<?> permissionCheckType = Class.forName("net.minecraft.server.permissions.PermissionCheck");
+            Class<?> requireType = Class.forName("net.minecraft.server.permissions.PermissionCheck$Require");
+            Class<?> providerType = Class.forName("net.minecraft.server.permissions.PermissionProviderCheck");
+            Object permission = getPermissionForLevel(2);
+            if (permission != null) {
+                Object check = requireType.getConstructor(permissionType).newInstance(permission);
+                return (Predicate<CommandSourceStack>) providerType.getConstructor(permissionCheckType).newInstance(check);
+            }
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException ignored) {
+            // Legacy runtimes do not expose this native provider and still
+            // support custom Brigadier requirements.
+        }
+        return source -> hasCommandLevel(source, 2);
     }
 
     public static boolean hasCommandLevel(CommandSourceStack source, int permissionLevel) {

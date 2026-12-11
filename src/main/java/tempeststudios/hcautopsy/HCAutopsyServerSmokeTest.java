@@ -1,10 +1,22 @@
 package tempeststudios.hcautopsy;
 
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.context.CommandContextBuilder;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import com.mojang.brigadier.tree.ArgumentCommandNode;
+import com.mojang.brigadier.tree.CommandNode;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
 import tempeststudios.hcautopsy.data.RunMetadata;
+import tempeststudios.hcautopsy.data.RunState;
 import tempeststudios.hcautopsy.data.WipeCause;
 import tempeststudios.hcautopsy.persistence.PersistenceManager;
+import tempeststudios.hcautopsy.stats.AggregationEngine;
+import tempeststudios.hcautopsy.stats.WipeLeaderboardBuilder;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -12,20 +24,39 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 public final class HCAutopsyServerSmokeTest {
     private static final String SMOKE_TEST_PROPERTY = "hcautopsy.smokeTest";
     private static final int PASS_AFTER_TICKS = 20;
+    private static final String FIXTURE_RUN_ID = "worlds_SmokeLeaderboard__postwipe-smoke";
+    private static final UUID TOP_PLAYER = fixtureUuid("hc-autopsy-smoke-top-player");
+    private static final UUID CHALLENGER = fixtureUuid("hc-autopsy-smoke-challenger");
+    private static final UUID CONTINUED_PLAYER = fixtureUuid("hc-autopsy-smoke-continued-player");
+    private static final String PLAYTIME_STAT = "stats.minecraft:custom.minecraft:play_time";
 
     private static int ticks;
     private static boolean complete;
+    private static volatile CommandNode<CommandSourceStack> registeredRoot;
 
     private HCAutopsyServerSmokeTest() {
+    }
+
+    public static void recordRegisteredCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
+        if (Boolean.getBoolean(SMOKE_TEST_PROPERTY)) {
+            // The runtime Commands.getDispatcher accessor disappeared in 26.4.
+            // Observe the actual dispatcher supplied by Fabric's registration event.
+            registeredRoot = dispatcher.getRoot();
+        }
     }
 
     public static void registerIfEnabled() {
         if (!Boolean.getBoolean(SMOKE_TEST_PROPERTY)) {
             return;
+        }
+
+        if (System.getProperty("hcautopsy.dataDir", "").isBlank()) {
+            throw new IllegalStateException("Server smoke requires an isolated hcautopsy.dataDir.");
         }
 
         System.out.println("[HCAutopsy] Automated server smoke test armed.");
@@ -55,7 +86,7 @@ public final class HCAutopsyServerSmokeTest {
                         + " installSet="
                         + System.getProperty("hcautopsy.smokeInstallSet", "unknown")
                         + " commandRegistered=true"
-                        + " commandsExecuted=true"
+                        + " commandsExecuted=true functionalAssertions=true"
                         + " configLoaded=true"
                         + " persistenceDir="
                         + HCAutopsy.getPersistence().getBaseDirectory()
@@ -89,8 +120,12 @@ public final class HCAutopsyServerSmokeTest {
         requireCommand(server, "hcautopsy", "recalc");
         requireCommand(server, "hcautopsy", "config", "reload");
         requireCommand(server, "hcautopsy", "discord", "test");
+        verifyCommandPermission(server);
         seedPostWipeLeaderboardRun();
         executeSmokeCommands(server);
+        verifyPersistedWipeAndRankings();
+        verifyServerSuggestions(server);
+        verifyContinueCommand(server);
         exerciseWipeSummaryBroadcast();
     }
 
@@ -104,20 +139,36 @@ public final class HCAutopsyServerSmokeTest {
     }
 
     private static boolean hasCommand(MinecraftServer server, String... commandPath) {
-        try {
-            Object commands = invokeNoArg(server, "getCommands");
-            Object dispatcher = invokeNoArg(commands, "getDispatcher");
-            Object node = invokeNoArg(dispatcher, "getRoot");
-            for (String commandName : commandPath) {
-                Method getChild = node.getClass().getMethod("getChild", String.class);
-                node = getChild.invoke(node, commandName);
-                if (node == null) {
-                    return false;
-                }
+        CommandNode<CommandSourceStack> node = registeredRoot;
+        for (String commandName : commandPath) {
+            if (node == null) {
+                return false;
             }
-            return true;
-        } catch (Throwable ignored) {
-            return false;
+            node = node.getChild(commandName);
+        }
+        return node != null;
+    }
+
+    private static void verifyCommandPermission(MinecraftServer server) {
+        try {
+            CommandSourceStack console = server.createCommandSourceStack();
+            var root = registeredRoot.getChild("hcautopsy");
+            require(root.canUse(console), "console can use public command");
+            require(root.getChild("recalc").canUse(console), "console can use admin command");
+
+            // Exact modern permission semantics; old mapped versions still
+            // exercise admin execution above but lack these named APIs.
+            Class<?> permissionSet = Class.forName("net.minecraft.server.permissions.PermissionSet");
+            Object noPermissions = permissionSet.getField("NO_PERMISSIONS").get(null);
+            var withPermission = console.getClass().getMethod("withPermission", permissionSet);
+            CommandSourceStack denied = (CommandSourceStack) withPermission.invoke(console, noPermissions);
+            require(root.canUse(denied), "public command stays public");
+            require(!root.getChild("recalc").canUse(denied), "admin command rejects a source without permissions");
+            require(!root.getChild("run").getChild("continue").canUse(denied), "continue rejects a source without permissions");
+        } catch (ClassNotFoundException | NoSuchMethodException | NoSuchFieldException ignored) {
+            // Legacy permission API; covered by existing adapter tests.
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Server smoke could not verify command permissions.", e);
         }
     }
 
@@ -128,12 +179,11 @@ public final class HCAutopsyServerSmokeTest {
                 "hcautopsy run list",
                 "hcautopsy run last",
                 "hcautopsy leaderboard postwipe",
-                "hcautopsy run continue smoke-test",
+                "hcautopsy recalc",
                 "hcautopsy player SmokeTester totals",
                 "hcautopsy players",
                 "hcautopsy leaderboard playtime",
                 "hcautopsy server totals",
-                "hcautopsy recalc",
                 "hcautopsy config reload",
                 "hcautopsy discord test"
         )) {
@@ -163,12 +213,12 @@ public final class HCAutopsyServerSmokeTest {
             throw new IllegalStateException("Server smoke test could not seed a post-wipe leaderboard without persistence.");
         }
 
-        UUID topPlayer = UUID.nameUUIDFromBytes("hc-autopsy-smoke-top-player".getBytes(StandardCharsets.UTF_8));
-        UUID challenger = UUID.nameUUIDFromBytes("hc-autopsy-smoke-challenger".getBytes(StandardCharsets.UTF_8));
+        UUID topPlayer = TOP_PLAYER;
+        UUID challenger = CHALLENGER;
         persistence.rememberPlayer(topPlayer, "SmokeTester");
         persistence.rememberPlayer(challenger, "SmokeRival");
 
-        RunMetadata smokeRun = new RunMetadata("worlds_SmokeLeaderboard__postwipe-smoke", "worlds/SmokeLeaderboard");
+        RunMetadata smokeRun = new RunMetadata(FIXTURE_RUN_ID, "worlds/SmokeLeaderboard");
         smokeRun.addParticipant(topPlayer);
         smokeRun.addParticipant(challenger);
         smokeRun.markWiped(WipeCause.create(
@@ -212,6 +262,98 @@ public final class HCAutopsyServerSmokeTest {
                   }
                 }
                 """);
+    }
+
+    private static UUID fixtureUuid(String name) {
+        return UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static void require(boolean condition, String description) {
+        if (!condition) {
+            throw new IllegalStateException("Server smoke functional assertion failed: " + description);
+        }
+    }
+
+    private static void requireStat(String snapshot, long expected, String description) {
+        Long actual = new AggregationEngine().extractStat(snapshot, PLAYTIME_STAT);
+        require(actual != null && actual == expected, description + " (expected " + expected + ", got " + actual + ")");
+    }
+
+    private static void verifyPersistedWipeAndRankings() {
+        PersistenceManager persistence = HCAutopsy.getPersistence();
+        RunMetadata saved = persistence.loadMetadata(FIXTURE_RUN_ID);
+        require(saved != null && saved.getState() == RunState.WIPED, "seeded wipe persisted");
+        require(saved.getWipeCause() != null && TOP_PLAYER.equals(saved.getWipeCause().playerUuid()), "wipe cause persisted");
+        var snapshots = persistence.loadAllPlayerSnapshots(FIXTURE_RUN_ID);
+        require(snapshots.size() == 2, "two player stat snapshots persisted");
+        requireStat(snapshots.get(TOP_PLAYER), 4800, "original player snapshot");
+        requireStat(persistence.loadLifetimePlayerStats(TOP_PLAYER), 4800, "recalc produced top-player lifetime stats");
+        requireStat(persistence.loadLifetimePlayerStats(CHALLENGER), 2400, "recalc produced challenger lifetime stats");
+        requireStat(persistence.loadServerLifetimeStats(), 7200, "recalc produced combined server lifetime stats");
+
+        var rankings = new WipeLeaderboardBuilder().buildRankings(snapshots, persistence::getKnownPlayerName);
+        require(rankings.categories().size() == 5 && rankings.playerCount() == 2, "all five leaderboard categories contain two players");
+        var playtime = rankings.categories().stream().filter(category -> category.label().equals("Time Played")).findFirst().orElseThrow();
+        require(playtime.entries().get(0).playerName().equals("SmokeTester") && playtime.entries().get(0).value() == 4800, "playtime leader and value");
+        var damage = rankings.categories().stream().filter(category -> category.label().equals("Damage Dealt")).findFirst().orElseThrow();
+        require(damage.entries().get(0).playerName().equals("SmokeRival") && damage.entries().get(0).value() == 120, "damage dealt leader and value");
+    }
+
+    private static void verifyContinueCommand(MinecraftServer server) {
+        PersistenceManager persistence = HCAutopsy.getPersistence();
+        RunMetadata active = HCAutopsy.getRunManager().getActiveRun();
+        require(active != null && active.getState() == RunState.ACTIVE, "active run ready for continuation fixture");
+        active.addParticipant(CONTINUED_PLAYER);
+        active.markWiped(WipeCause.create(CONTINUED_PLAYER, "SmokeContinued", "Smoke continuation fixture", "smoke_test", null, null));
+        persistence.saveMetadata(active);
+        persistence.savePlayerSnapshot(active.getRunId(), CONTINUED_PLAYER, """
+                {"stats":{"minecraft:custom":{"minecraft:play_time":600}}}
+                """);
+        executeCommand(server, "hcautopsy recalc");
+        requireStat(persistence.loadLifetimePlayerStats(CONTINUED_PLAYER), 600, "wiped continuation fixture included in lifetime totals");
+        requireStat(persistence.loadServerLifetimeStats(), 7800, "pending continuation included in server totals");
+        executeCommand(server, "hcautopsy run continue smoke-test");
+        RunMetadata resumed = persistence.loadMetadata(active.getRunId());
+        require(resumed != null && resumed.getState() == RunState.ACTIVE && resumed.getWipeCause() == null, "continue command reactivated persisted run");
+        require(resumed.getContinueHistory().stream().anyMatch(record -> record.reason().equals("smoke-test")), "continue reason persisted");
+        require(persistence.loadLifetimePlayerStats(CONTINUED_PLAYER) == null, "continued run excluded from lifetime stats");
+        requireStat(persistence.loadServerLifetimeStats(), 7200, "continued run rolled back from server totals");
+        require(HCAutopsy.getRunManager().hasActiveRun(), "run manager resumed tracking");
+    }
+
+    private static void verifyServerSuggestions(MinecraftServer server) {
+        CommandNode<CommandSourceStack> root = registeredRoot.getChild("hcautopsy");
+        verifySuggestion(server, root.getChild("player").getChild("name"), "Smoke", "SmokeTester");
+        verifySuggestion(server, root.getChild("run").getChild("id"), "SmokeLeaderboard", FIXTURE_RUN_ID);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void verifySuggestion(MinecraftServer server, CommandNode<CommandSourceStack> node,
+                                         String prefix, String expected) {
+        try {
+            var argument = (ArgumentCommandNode<CommandSourceStack, ?>) node;
+            SuggestionProvider<CommandSourceStack> provider = argument.getCustomSuggestions();
+            require(provider != null, "registered suggestion provider");
+            var builder = new SuggestionsBuilder(prefix, 0);
+            var context = new CommandContextBuilder<>(new CommandDispatcher<>(), server.createCommandSourceStack(),
+                    registeredRoot, 0).build(prefix);
+            CompletableFuture<Suggestions> suggestions;
+            try {
+                Class<?> nativeType = Class.forName("net.minecraft.commands.suggestions.ServerOnlyCustomSuggestion");
+                Object nativeProvider = provider.getClass().getMethod("suggestion").invoke(provider);
+                // Exercise the native server-side callback with the real server;
+                // no connected player's network session is needed for this fixture.
+                suggestions = (CompletableFuture<Suggestions>) nativeType
+                        .getMethod("generate", MinecraftServer.class, CommandContext.class, SuggestionsBuilder.class)
+                        .invoke(nativeProvider, server, context, builder);
+            } catch (ClassNotFoundException ignored) {
+                suggestions = provider.getSuggestions(context, builder);
+            }
+            require(suggestions.join().getList().stream().anyMatch(suggestion -> suggestion.getText().equals(expected)),
+                    "server completion returned " + expected);
+        } catch (Exception e) {
+            throw new IllegalStateException("Server smoke could not verify command suggestion " + expected, e);
+        }
     }
 
     private static void exerciseWipeSummaryBroadcast() {

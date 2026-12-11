@@ -8,6 +8,8 @@ model while auditing this mod's server-only API surface.
 
 ## Current Status
 
+December 2026 candidate: `26.3-26.4` is not yet a supported release. The official 26.4 server no longer exposes `Commands.getDispatcher`, so smoke verification observes the actual Fabric command-registration dispatcher instead. The `ServerPlayer.die`, `DamageSource` accessor, `performPrefixedCommand`, world-path and permission APIs inspected remain present on both requested final versions. A real 26.4 server exposed three command-tree incompatibilities: arbitrary Brigadier predicates, raw string arguments and raw custom suggestion providers are rejected. The native permission, argument and server-only suggestion adapters fix these. Direct compilation and 26 JUnit tests pass on both exact server/Fabric versions. On December 11, 2026, the same diagnostic jar anchored to 26.3 passed actual dedicated-server functional assertions on 26.3 and 26.4, including persisted fixture stats, suggestions, administrator access, continuation rollback and clean shutdown. It is not a Gradle release artifact: Loom cannot initialize in this cloud sandbox because its AF_UNIX socket probe is denied. The candidate remains pending until the normal packaged release and regression gates run. No connected-player death or client network tab completion was exercised.
+
 HC Autopsy now uses the preferred two-artifact supported release shape:
 `1.20-1.21.11` plus `26.1-26.3-snapshot-1`. Both profiles pass local
 `buildRelease` compile probes, generated release-jar metadata checks, and

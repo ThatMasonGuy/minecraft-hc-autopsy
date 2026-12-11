@@ -8,6 +8,11 @@ on:
         required: true
         type: boolean
         default: true
+      release_profile:
+        description: 'Optional single supported profile to validate and publish'
+        required: false
+        type: string
+        default: ''
       version_type:
         description: 'Modrinth release channel'
         required: true
@@ -51,11 +56,11 @@ jobs:
         with:
           java-version: '25'
           distribution: 'temurin'
-      - name: select gradle jdk 21
+      - name: select gradle jdk 25
         uses: actions/setup-java@v4
         with:
-          java-version: '21'
-          distribution: 'microsoft'
+          java-version: '25'
+          distribution: 'temurin'
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew
       - name: print java runtime
@@ -70,6 +75,7 @@ jobs:
         if: ${{ inputs.dry_run }}
         env:
           MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
+          RELEASE_PROFILE: ${{ inputs.release_profile }}
         run: |
           set -euo pipefail
           args=(
@@ -82,12 +88,16 @@ jobs:
           else
             args+=("-Pmodrinth_allow_placeholder_project=true")
           fi
+          if [ -n "$RELEASE_PROFILE" ]; then
+            args+=("-Pmodrinth_release_profiles=$RELEASE_PROFILE" "-Pminecraft_version_profile=$RELEASE_PROFILE")
+          fi
           ./gradlew "${args[@]}" --no-daemon --console=plain
       - name: modrinth publish
         if: ${{ !inputs.dry_run }}
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
+          RELEASE_PROFILE: ${{ inputs.release_profile }}
         run: |
           set -euo pipefail
           args=(
@@ -98,6 +108,9 @@ jobs:
           )
           if [ -n "${MODRINTH_PROJECT_ID:-}" ]; then
             args+=("-Pmodrinth_project_id=$MODRINTH_PROJECT_ID")
+          fi
+          if [ -n "$RELEASE_PROFILE" ]; then
+            args+=("-Pmodrinth_release_profiles=$RELEASE_PROFILE" "-Pminecraft_version_profile=$RELEASE_PROFILE")
           fi
           ./gradlew "${args[@]}" --no-daemon --console=plain
       - name: capture upload plan and release jars

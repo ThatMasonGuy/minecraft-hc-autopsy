@@ -51,7 +51,10 @@ public class HCAutopsy implements ModInitializer {
 		commandRegistry = new CommandRegistry(persistence);
 
 		// Register commands
-		CommandRegistrationCallback.EVENT.register(commandRegistry::register);
+		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
+			commandRegistry.register(dispatcher, registryAccess, environment);
+			HCAutopsyServerSmokeTest.recordRegisteredCommands(dispatcher);
+		});
 
 		// Register server lifecycle events
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {

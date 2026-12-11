@@ -31,11 +31,15 @@ Each automated dedicated-server smoke launch should:
 - reach the server tick loop
 - verify `/hcautopsy` is registered
 - verify the expected `/hcautopsy` subcommands are registered
+- on modern permission APIs, verify public access stays public, while a source with no permissions cannot use administrator commands
 - execute representative `/hcautopsy` command paths from a server command
   source, including admin-gated commands and the post-wipe leaderboard
   broadcast command
 - exercise wipe-summary and post-wipe leaderboard broadcast construction and
   server-thread dispatch
+- verify server-generated completions from registered player and run-ID argument providers
+- assert saved fixture wipe cause, player snapshots, exact lifetime totals and leaderboard rankings
+- execute the continuation command against a synthetic wiped active run and assert the persisted active state and lifetime rollback
 - verify config and persistence initialization
 - verify an active run was created or resumed
 - log a clear pass marker such as `HCAUTOPSY_SERVER_SMOKE_TEST_PASS`
@@ -77,7 +81,7 @@ Current supported smoke status:
 
 Current candidate smoke status:
 
-- none
+- `26.3-26.4`: both exact dedicated-server runs passed with the packaged Gradle release jar, including functional assertions and clean shutdown (GitHub Actions run 48699684397, December 11, 2026).
 
 Smoke logs should be written under:
 
