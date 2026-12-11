@@ -61,6 +61,9 @@ jobs:
           set -euo pipefail
           if [ -n "$SMOKE_PROFILES" ] || [ -n "$SMOKE_GAME_VERSIONS" ] || [ -n "$SMOKE_INSTALL_SETS" ]; then
             args=(smokeTestSelectedServers)
+            if [ "$SMOKE_PROFILES" = "26.3-26.4" ]; then
+              args+=("-Pminecraft_version_profile=26.3-26.4")
+            fi
             if [ -n "$SMOKE_PROFILES" ]; then
               args+=("-Phcautopsy_smoke_profiles=$SMOKE_PROFILES")
             fi
