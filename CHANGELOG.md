@@ -5,6 +5,17 @@ release notes in `gradle/release-notes/<mod_version>.md`.
 
 ## Unreleased
 
+### Fixed
+
+- Adapt Minecraft 26.4 command strings and dynamic server suggestions to its native serializable descriptors, retaining legacy Brigadier types and suggestion callbacks.
+- Use native gamemaster command requirements to avoid the Minecraft 26.4 command-tree rejection of arbitrary predicates; preserve legacy compatibility.
+
+### Added
+
+- Recorded the registered command tree from Fabric’s registration event for Minecraft 26.4, where `Commands.getDispatcher` was removed.
+- Extended dedicated-server smoke assertions to check persisted fixture stats, leaderboard winners, successful continuation and lifetime rollback.
+- Prepared a candidate compatibility profile for Minecraft 26.3 and 26.4 and exact server runtime profiles; pending functional smoke validation.
+
 ### Changed
 
 - Recorded the completed `1.4.0` Modrinth publish, GitHub validation, live

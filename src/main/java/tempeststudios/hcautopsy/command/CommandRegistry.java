@@ -12,7 +12,10 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.MinecraftServer;
 import tempeststudios.hcautopsy.HCAutopsy;
+import tempeststudios.hcautopsy.compat.CommandArgumentCompat;
+import tempeststudios.hcautopsy.compat.CommandSuggestionCompat;
 import tempeststudios.hcautopsy.compat.PlayerMessageCompat;
 import tempeststudios.hcautopsy.compat.ServerPermissionCompat;
 import tempeststudios.hcautopsy.compat.TextEventCompat;
@@ -62,7 +65,6 @@ public class CommandRegistry {
                          Commands.CommandSelection environment) {
         dispatcher.register(
                 Commands.literal("hcautopsy")
-                        .requires(source -> true)
                         .executes(this::statusCommand)
                         .then(Commands.literal("status")
                                 .executes(this::statusCommand))
@@ -78,7 +80,7 @@ public class CommandRegistry {
                                 .then(Commands.literal("jumps")
                                         .executes(ctx -> leaderboardCommand(ctx, LeaderboardStat.JUMPS)))
                                 .then(Commands.literal("postwipe")
-                                        .requires(CommandRegistry::requiresAdminCommandSource)
+                                        .requires(ServerPermissionCompat.adminCommandPredicate())
                                         .executes(this::postWipeLeaderboardCommand)))
                         .then(Commands.literal("run")
                                 .then(Commands.literal("last")
@@ -86,29 +88,29 @@ public class CommandRegistry {
                                 .then(Commands.literal("list")
                                         .executes(this::runListCommand))
                                 .then(Commands.literal("continue")
-                                        .requires(CommandRegistry::requiresAdminCommandSource)
-                                        .then(Commands.argument("reason", StringArgumentType.greedyString())
+                                        .requires(ServerPermissionCompat.adminCommandPredicate())
+                                        .then(Commands.argument("reason", CommandArgumentCompat.greedyString())
                                                 .executes(this::runContinueCommand)))
-                                .then(Commands.argument("id", StringArgumentType.word())
-                                        .suggests(this::suggestRunIds)
+                                .then(Commands.argument("id", CommandArgumentCompat.word())
+                                        .suggests(CommandSuggestionCompat.serverOnly(this::suggestRunIds))
                                         .executes(this::runDetailCommand)))
                         .then(Commands.literal("player")
-                                .then(Commands.argument("name", StringArgumentType.word())
-                                        .suggests(this::suggestPlayerNames)
+                                .then(Commands.argument("name", CommandArgumentCompat.word())
+                                        .suggests(CommandSuggestionCompat.serverOnly(this::suggestPlayerNames))
                                         .then(Commands.literal("totals")
                                                 .executes(this::playerTotalsCommand))))
                         .then(Commands.literal("server")
                                 .then(Commands.literal("totals")
                                         .executes(this::serverTotalsCommand)))
                         .then(Commands.literal("recalc")
-                                .requires(CommandRegistry::requiresAdminCommandSource)
+                                .requires(ServerPermissionCompat.adminCommandPredicate())
                                 .executes(this::recalculateCommand))
                         .then(Commands.literal("config")
-                                .requires(CommandRegistry::requiresAdminCommandSource)
+                                .requires(ServerPermissionCompat.adminCommandPredicate())
                                 .then(Commands.literal("reload")
                                         .executes(this::configReloadCommand)))
                         .then(Commands.literal("discord")
-                                .requires(CommandRegistry::requiresAdminCommandSource)
+                                .requires(ServerPermissionCompat.adminCommandPredicate())
                                 .then(Commands.literal("test")
                                         .executes(this::discordTestCommand)))
         );
@@ -598,12 +600,12 @@ public class CommandRegistry {
     }
 
     private CompletableFuture<Suggestions> suggestPlayerNames(
-            CommandContext<CommandSourceStack> ctx,
+            MinecraftServer server,
             SuggestionsBuilder builder
     ) {
         String prefix = builder.getRemainingLowerCase();
         List<String> suggestions = new ArrayList<>(persistence.getKnownPlayerNames());
-        for (ServerPlayer player : ctx.getSource().getServer().getPlayerList().getPlayers()) {
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             suggestions.add(player.getName().getString());
         }
 
@@ -616,7 +618,7 @@ public class CommandRegistry {
     }
 
     private CompletableFuture<Suggestions> suggestRunIds(
-            CommandContext<CommandSourceStack> ctx,
+            MinecraftServer server,
             SuggestionsBuilder builder
     ) {
         String prefix = builder.getRemainingLowerCase();
@@ -657,10 +659,6 @@ public class CommandRegistry {
         } catch (RuntimeException e) {
             return "command source";
         }
-    }
-
-    private static boolean requiresAdminCommandSource(CommandSourceStack source) {
-        return ServerPermissionCompat.hasCommandLevel(source, 2);
     }
 
     private enum LeaderboardStat {

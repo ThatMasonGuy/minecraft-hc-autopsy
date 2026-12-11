@@ -5,6 +5,15 @@ The release updates the 26.x compatibility lane for Minecraft `26.2` final and
 `26.3-snapshot-1`, while preserving the existing server-only HC Autopsy
 workflow and the two-artifact release shape.
 
+## December 2026 candidate checkpoint
+
+- Prepare a single `26.3-26.4` candidate using Java 25, Fabric Loader 0.20.1, Loom 1.19.7 and exact runtime profiles. Existing release profiles are unchanged.
+- Extended the opt-in smoke fixture to assert persisted wipe metadata, exact player/server totals, leaderboard winners and successful continuation rollback. A real connected-player death still needs separate end-to-end coverage.
+- 26.4 removes `Commands.getDispatcher`; the smoke test now observes Fabric’s real registration callback and still executes commands via the server.
+- The 26.4 diagnostic server initially failed in Fabric command registration: arbitrary Brigadier requirements are now rejected. Replace the redundant public predicate and use vanilla gamemaster permission requirements when available, retaining the legacy adapter for old versions. The smoke now checks a restricted command source cannot execute admin-only commands.
+- On December 11, 2026, direct Java compilation against both exact official server/Fabric classpaths succeeded, and all 26 existing JUnit tests passed on each. A single diagnostic jar compiled against 26.3 then passed both real dedicated-server runs (permission checks, persisted fixture totals, leaderboard winners, native server suggestions, successful continuation rollback, clean shutdown). The 26.3 rerun also resumed its previously saved active run. The regular Gradle/Loom release pipeline is blocked in this cloud sandbox by its Unix-domain-socket platform probe. The candidate stays unpublished and smoke matrix remains pending until normal packaged release validation; no connected-player death or client tab-completion networking was tested.
+- Validate the candidate with `smokeTestSelectedServers` for both exact runtime versions before any promotion.
+
 ## Project Workflow
 
 - After every major change, update `TODO.md`, update `CHANGELOG.md`, verify the

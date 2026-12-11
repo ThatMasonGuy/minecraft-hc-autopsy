@@ -28,7 +28,7 @@ The current `gradle.properties` model uses:
 ```properties
 minecraft_version_profile=1.21.11
 supported_minecraft_version_profiles=1.20-1.21.11,26.1-26.3-snapshot-1
-candidate_minecraft_version_profiles=
+candidate_minecraft_version_profiles=26.3-26.4
 ```
 
 Only keep a profile supported while it builds, verifies metadata, passes binary
