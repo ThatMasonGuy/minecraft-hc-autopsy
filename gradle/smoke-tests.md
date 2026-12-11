@@ -81,7 +81,7 @@ Current supported smoke status:
 
 Current candidate smoke status:
 
-- `26.3-26.4` remains pending for the Gradle-built package. On December 11, 2026, a 26.3-anchored diagnostic jar built from the same source with direct `javac` passed both exact real Fabric dedicated-server runtimes with `functionalAssertions=true` and clean shutdown. The normal Loom launch gate was blocked by the cloud sandbox Unix-domain-socket restriction. This does not promote the candidate.
+- `26.3-26.4`: both exact dedicated-server runs passed with the packaged Gradle release jar, including functional assertions and clean shutdown (GitHub Actions run 48699684397, December 11, 2026).
 
 Smoke logs should be written under:
 
