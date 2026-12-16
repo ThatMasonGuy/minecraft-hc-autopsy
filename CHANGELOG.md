@@ -5,6 +5,8 @@ release notes in `gradle/release-notes/<mod_version>.md`.
 
 ## Unreleased
 
+- Record the shipped plain-type icon assets as the source for Modrinth project icons. Existing mod files and galleries are unchanged.
+
 - Replace project and embedded icons with deterministic plain typography.
 
 ### Fixed
