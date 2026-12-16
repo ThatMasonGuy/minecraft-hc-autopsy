@@ -1,6 +1,7 @@
 # HC Autopsy
 
-HC Autopsy is a server-side Fabric mod for Hardcore Minecraft run postmortems.
+HC Autopsy tracks Hardcore Minecraft deaths, player stats, leaderboards, and run
+history on a dedicated Fabric server. Players do not need a client install.
 
 It treats the first death in a world as a wipe event, captures full player stat
 snapshots, stores run metadata to disk, and builds lifetime aggregates so you
