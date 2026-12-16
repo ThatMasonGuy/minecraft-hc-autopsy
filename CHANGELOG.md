@@ -5,6 +5,8 @@ release notes in `gradle/release-notes/<mod_version>.md`.
 
 ## Unreleased
 
+- Replace redundant version and download footers in Modrinth descriptions with a GitHub issue link for missing versions and feature requests.
+
 - Clarify HC Autopsy’s public feature summary and installation details in the canonical Modrinth copy and README.
 
 - Record the shipped plain-type icon assets as the source for Modrinth project icons. Existing mod files and galleries are unchanged.
