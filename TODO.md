@@ -1,5 +1,7 @@
 # HC Autopsy TODO
 
+Icon checkpoint (2026-12-16): Record the shipped plain-type icon assets as the source for Modrinth project icons. Existing mod files and galleries are unchanged.
+
 Current checkpoint: HC Autopsy `1.4.0` is published on Modrinth and GitHub.
 The release updates the 26.x compatibility lane for Minecraft `26.2` final and
 `26.3-snapshot-1`, while preserving the existing server-only HC Autopsy

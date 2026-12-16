@@ -7,6 +7,7 @@ description pages. Update it before changing live Modrinth project metadata.
 
 - Modrinth project name: `HC Autopsy`
 - Project ID: `4eBkeUAl`
+- Icon: `src/main/resources/assets/hc-autopsy/icon.png`
 - Summary:
 
 Capture Hardcore wipes, player stat snapshots, leaderboards, and lifetime run history on Fabric servers.
