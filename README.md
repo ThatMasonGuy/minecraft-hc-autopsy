@@ -10,6 +10,12 @@ can answer questions like:
 - How long did the world last?
 - What did the server accomplish across all hardcore attempts?
 
+## Downloads
+
+- **HC Autopsy:** [Modrinth](https://modrinth.com/mod/hc-autopsy/versions) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hc-autopsy/files)
+
+Choose the Fabric file for your exact Minecraft Java Edition version. Stable `26.3` and `26.4` are supported.
+
 ## Features
 
 - Detects the first player death as the run wipe
@@ -29,14 +35,10 @@ can answer questions like:
 
 ## Supported Environment
 
-Supported release profiles:
-
-- Minecraft: `1.20` through `1.21.11` as profile `1.20-1.21.11`
-- Minecraft: `26.1`, `26.1.1`, `26.1.2`, `26.2`, and
-  `26.3-snapshot-1` as profile `26.1-26.3-snapshot-1`
+- Minecraft: Stable `26.3` and `26.4` supported; see the Files/Versions pages for older builds.
 - Fabric Loader: profile-derived
 - Fabric API: required
-- Java: `17+` for `1.20-1.21.11`; `25+` for `26.1-26.3-snapshot-1`
+- Java: `25+` for Minecraft `26.x`
 - Primary install: dedicated Fabric server
 - Target environment: server-only
 
