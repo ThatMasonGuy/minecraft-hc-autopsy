@@ -10,28 +10,14 @@ description pages. Update it before changing live Modrinth project metadata.
 - Icon: `src/main/resources/assets/hc-autopsy/icon.png`
 - Summary:
 
-Capture Hardcore wipes, player stat snapshots, leaderboards, and lifetime run history on Fabric servers.
+Track Hardcore deaths, player stats, run history and leaderboards on a Fabric server. Optional Discord wipe summaries.
 
 ### Description Markdown
 
 ```markdown
-HC Autopsy is a lightweight Fabric server mod that turns Hardcore wipes into
-durable run history, lifetime totals, and in-game postmortem tools.
+What happened when your Hardcore Minecraft run ended? HC Autopsy logs the first player death as a wipe, saves the death details and snapshots every player’s vanilla stats. Compare runs and lifetime totals after a server reset without digging through old saves or chat logs.
 
-Minecraft normally treats a Hardcore death as the end of the story. Servers get
-reset, stat files move around, chat scrolls away, and the details of the run can
-disappear. HC Autopsy keeps a separate server-side record in a fixed Tempest
-Studios app-data folder, so each wipe leaves behind the death context, vanilla
-stat snapshots, run totals, cached player names, and lifetime player and server
-history.
-
-It works server-side on dedicated Fabric servers. Players do not need to install
-the mod. When the first player dies in a run, HC Autopsy records the wipe,
-snapshots every player's vanilla stat JSON, aggregates the run, updates lifetime
-totals, broadcasts an in-game wipe summary, and can optionally send a Discord
-webhook summary. It now also posts readable, category-colored run leaderboards
-after the wipe summary, including playtime, blocks broken, damage taken,
-damage dealt, and diamond ore mined.
+After each wipe, the mod posts an in-game summary and category-coloured leaderboards for playtime, blocks broken, damage taken, damage dealt and diamond ore mined. A Discord webhook can optionally post the results too. HC Autopsy runs on the dedicated Fabric server only; players do not need a client mod.
 
 ## Features
 
@@ -79,11 +65,6 @@ Minecraft version.
 HC Autopsy is designed for server-side use. Install it in the dedicated Fabric
 server `mods` folder. It does not need to be installed on players' clients.
 
-Choose the compatibility-group jar that matches your server:
-
-- `1.20-1.21.11`
-- `26.1-26.3-snapshot-1`
-
 HC Autopsy stores config and run history outside launcher-local `.minecraft`
 folders:
 
@@ -95,4 +76,11 @@ folders:
 On first launch, existing `config/hc-autopsy/` data is copied to the new
 app-data folder when the new folder is empty. Old files stay in place as a
 backup.
+
+## Downloads and compatibility
+
+Fabric builds are available for Minecraft Java 26.3 and 26.4. Pick the file that matches your exact Minecraft version and loader. Older builds are listed on Modrinth.
+
+- [Modrinth versions](https://modrinth.com/mod/4eBkeUAl/versions)
+- [CurseForge files](https://www.curseforge.com/minecraft/mc-mods/hc-autopsy/files/all)
 ```

@@ -1,5 +1,7 @@
 # HC Autopsy TODO
 
+- Listing refresh: updated the canonical Modrinth copy and aligned the README lead. Sync the summary and description from `gradle/modrinth-project-pages.md`; verify both fields against the API after writing. No release or version metadata change.
+
 Icon checkpoint (2026-12-16): Record the shipped plain-type icon assets as the source for Modrinth project icons. Existing mod files and galleries are unchanged.
 
 Current checkpoint: HC Autopsy `1.4.0` is published on Modrinth and GitHub.
