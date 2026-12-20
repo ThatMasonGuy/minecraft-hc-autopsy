@@ -12,6 +12,7 @@ import tempeststudios.hcautopsy.HCAutopsy;
 import java.util.Map;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import tempeststudios.hcautopsy.data.RunMetadata;
 import tempeststudios.hcautopsy.data.RunState;
 import tempeststudios.hcautopsy.data.WipeCause;
@@ -76,7 +77,7 @@ public final class HCAutopsyServerSmokeTest {
                         + System.getProperty("hcautopsy.smokeReleaseProfile", "unknown")
                         + " installSet="
                         + System.getProperty("hcautopsy.smokeInstallSet", "unknown")
-                        + " commandRegistered=true"
+                        + " deathMixin=true commandRegistered=true"
                         + " commandsExecuted=true functionalAssertions=true"
                         + " configLoaded=true"
                         + " persistenceDir="
@@ -99,6 +100,8 @@ public final class HCAutopsyServerSmokeTest {
         if (HCAutopsy.getRunManager() == null || !HCAutopsy.getRunManager().hasActiveRun()) {
             throw new IllegalStateException("Server smoke test found no active HC Autopsy run.");
         }
+        require(java.util.Arrays.stream(ServerPlayer.class.getDeclaredMethods())
+                .anyMatch(method -> method.getName().contains("hcautopsy$die")), "player death mixin applied");
         requireCommand(server, "hcautopsy");
         requireCommand(server, "hcautopsy", "status");
         requireCommand(server, "hcautopsy", "run", "list");

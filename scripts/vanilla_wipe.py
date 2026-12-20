@@ -1,4 +1,4 @@
-"""Exercise first death, duplicate rejection and restart with two stock 1.21.1 clients."""
+"""Exercise first death, duplicate rejection and restart with two stock Minecraft clients."""
 import argparse
 import hashlib
 import json
@@ -16,6 +16,11 @@ ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / "build/vanilla-wipe"
 HOST = "127.0.0.1"
 WINDOWS = sys.platform == "win32"
+# Only executable inputs reviewed against Mojang's launch metadata are accepted.
+LAUNCH = {
+    "1.21.1": ("17", "8942e7efa0785fd42a821d673eec46ce824fa608de9aad70c2ecac88621c1dab"),
+    "26.4.1": ("36", "75bffa290de1149670dc1a029b407a05f9927a62a1816c0b1f123278b9b18bc4"),
+}
 PLAYERS = ("AutopsyOne", "AutopsyTwo")
 
 
@@ -42,15 +47,14 @@ def read_manifest(path, mc):
     manifest = json.loads(path.read_bytes())
     inputs = [manifest["id"], manifest["mainClass"], manifest["downloads"]["client"], manifest["libraries"]]
     encoded = json.dumps(inputs, sort_keys=True, separators=(",", ":")).encode()
-    index, digest = "17", "8942e7efa0785fd42a821d673eec46ce824fa608de9aad70c2ecac88621c1dab"
+    index, digest = LAUNCH[mc]
     if hashlib.sha256(encoded).hexdigest() != digest or manifest["assetIndex"]["id"] != index:
         raise RuntimeError(f"Unexpected Minecraft {mc} launch metadata: {path}")
     return manifest
 
 
-def vanilla_classpath():
+def vanilla_classpath(mc):
     # Only Mojang's client and libraries are on this classpath.
-    mc = "1.21.1"
     cache = Path(os.environ.get("GRADLE_USER_HOME", Path.home() / ".gradle")).resolve() / "caches"
     version = cache / "fabric-loom" / mc
     assets = cache / "fabric-loom/assets"
@@ -69,7 +73,8 @@ def vanilla_classpath():
         path = directory / Path(info["path"]).name
         libraries.append(checked(path, info["sha1"]))
     print(f"Verified Minecraft {mc} client and {len(libraries)} official libraries", flush=True)
-    return ["-cp", os.pathsep.join(map(str, libraries + [client])), manifest["mainClass"],
+    jvm = ["--enable-native-access=ALL-UNNAMED"] if mc.startswith("26.") else []
+    return [*jvm, "-cp", os.pathsep.join(map(str, libraries + [client])), manifest["mainClass"],
             "--version", mc, "--assetsDir", assets, "--assetIndex", index]
 
 
@@ -109,7 +114,8 @@ level-seed=1701
             shutil.copyfile(args.install / name, folder / name)
         return ["-jar", "fabric-server-launch.jar"]
     argfile = "win_args.txt" if WINDOWS else "unix_args.txt"
-    [path] = (folder / "libraries/net/neoforged/neoforge").glob("21.1.*/" + argfile)
+    prefix = "21.1" if args.game == "1.21.1" else args.game
+    [path] = (folder / "libraries/net/neoforged/neoforge").glob(prefix + ".*/" + argfile)
     return ["@" + path.relative_to(folder).as_posix()]
 
 
@@ -207,13 +213,15 @@ def verify_chat(path):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--install", required=True, type=Path, help="Clean Fabric or NeoForge 1.21.1 server installation")
+    cli.add_argument("--game", choices=LAUNCH, default="1.21.1")
+    cli.add_argument("--install", required=True, type=Path, help="Clean Fabric or NeoForge server installation")
     cli.add_argument("--jar", required=True, type=Path)
     cli.add_argument("--fabric-api", type=Path, help="Required for Fabric only")
     cli.add_argument("--eula", type=Path, default=ROOT / "build/smoke-run/1.21.1/smokelaunch/hc-autopsy-server-only/eula.txt")
     args = cli.parse_args()
-    java = Path(os.environ["JAVA_HOME_21_X64"]) / ("bin/java.exe" if WINDOWS else "bin/java")
-    classpath = vanilla_classpath()
+    jdk = 25 if args.game.startswith("26.") else 21
+    java = Path(os.environ[f"JAVA_HOME_{jdk}_X64"]) / ("bin/java.exe" if WINDOWS else "bin/java")
+    classpath = vanilla_classpath(args.game)
     WORK.mkdir(parents=True, exist_ok=True)
     run = Path(tempfile.mkdtemp(dir=WORK))
     print(run, flush=True)
@@ -231,6 +239,8 @@ def main():
                            *launch, "nogui", log=log.name, stdin=subprocess.PIPE)
             children.append(server)
             wait_for(server, log, "Done (")
+            require(f"Starting minecraft server version {args.game}" in log.read_text(errors="replace"),
+                    "Incorrect server game")
             if attempt == 0:
                 for name in PLAYERS:
                     children.append(client(java, run / name, port, classpath))

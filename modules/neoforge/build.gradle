@@ -44,6 +44,10 @@ repositories {
 
 sourceSets {
     main.java.srcDir "$repo/src/main/java"
+    installedTest {
+        java.srcDir "$repo/src/smoke/java"
+        compileClasspath += sourceSets.main.compileClasspath + files(tasks.named('jar'))
+    }
     test {
         java.srcDir "$repo/src/test/java"
         compileClasspath += sourceSets.main.compileClasspath
@@ -159,3 +163,26 @@ def verifyNeoJar = tasks.register('verifyNeoJar') {
     }
 }
 tasks.named('check') { dependsOn verifyNeoJar }
+
+compileInstalledTestJava.options.release = profile.java
+tasks.register('installedTestJar', Jar) {
+    group = 'verification'
+    description = 'Package the separate installed-server assertions.'
+    dependsOn verifyNeoJar
+    from sourceSets.installedTest.output
+    destinationDirectory = layout.buildDirectory.dir('probes')
+    archiveFileName = 'hc-autopsy-installed-test.jar'
+    from('src/installedTest/metadata') {
+        into 'META-INF'
+        rename { 'neoforge.mods.toml' }
+        expand(loader_range: '[3,)')
+    }
+    if (oldToml) {
+        from('src/legacy/pack.mcmeta')
+        from('src/installedTest/metadata') {
+            into 'META-INF'
+            rename { 'mods.toml' }
+            expand(loader_range: '[1,3)')
+        }
+    }
+}

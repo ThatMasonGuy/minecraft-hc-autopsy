@@ -39,3 +39,43 @@ only one death counted, both snapshots matched lifetime data, continuation
 removed the lifetime total and the same run resumed. The equivalent Fabric
 jar after loader separation passed with SHA-256
 70c0de4dccf2ca120fa37dab50074e26a0d27878ada90c4d6d04a1ea0dba0d5f.
+
+## Installed dedicated servers
+
+Use the [profile table](../modules/neoforge/profiles.json) as the source
+of exact pins. For each game, choose a stable build when available and
+record any beta-only lines. The Java 21 anchor builds Java 17 classes.
+Use a 17 runtime through 1.20.4, 21 from 1.20.5 through 1.21.11 and
+25 for 26.x. Set JAVA_HOME_17_X64, JAVA_HOME_21_X64 and JAVA_HOME_25_X64.
+Both metadata formats are generated from one template. The old mods.toml
+covers 1.20.2 through 1.20.4. neoforge.mods.toml covers later games.
+Each lists exact Minecraft versions and the corresponding loader intervals.
+
+~~~powershell
+.\gradlew.bat -p modules/neoforge build installedTestJar "-Pneo_profile=1.20.2-26.4.1" --project-cache-dir .gradle/neo-build --no-daemon
+python -B modules/neoforge/prepare.py --profile 1.20.2-26.4.1 --jobs 2
+python -B modules/neoforge/smoke.py 1.20.2-26.4.1 --jobs 2
+~~~
+
+Preparation verifies each official installer against its published SHA-256
+and installs the server under build/neo-matrix. Optionally set the same
+HCAUTOPSY_NEO_WORK directory for both scripts to use a local SSD. The launcher copies the EULA
+from the disposable 1.21.1 Fabric server by default. Pass --eula with a path
+to another accepted test EULA if needed. Each world has a unique data root,
+loopback binding, ephemeral port and two mods. The observer records the real
+dispatcher and runs the shared checks after 20 ticks. A tick mixin avoids
+the NeoForge event package change. Review the console logs and report in
+the printed smoke directory. Use --games with space-separated exact versions
+only for candidate diagnostics. No graphics session is needed.
+
+## 2026-12-20 candidate evidence
+
+A single 1.21.1-anchored file passed all 24 exact installed servers in
+profiles.json, including both metadata formats and all three runtime JDKs.
+The candidate SHA-256 was
+3e2f7207a1d7ec04424026ee8edf77d759abdc7f20b1de814fccef46b7be672b.
+Every server reported the transformed player death method, functional checks
+and clean stop. Declaring Mixin 0.8 removed an early loader diagnostic.
+Clean controls on 1.21.1 and 26.4.1 started without the mod and rejected
+hcautopsy status. The release workflow must repeat the full installed matrix
+against each actual release file. Candidate digests are historical only.

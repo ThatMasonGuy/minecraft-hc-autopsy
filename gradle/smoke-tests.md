@@ -1,6 +1,9 @@
 # Smoke Test Matrix
 
-Smoke automation is implemented for dedicated Fabric servers.
+Automated checks run on dedicated Fabric and [installed NeoForge servers](neoforge-porting.md#installed-dedicated-servers).
+In both cases a separate observer verifies the injected method on ServerPlayer,
+checks the actual registered command tree, exercises persistence, rankings and
+continuation, then requests shutdown. Real clients run separately.
 
 The smoke matrix records launcher smoke-test status for each release
 compatibility profile. A profile is publishable only after the packaged jar has
@@ -25,6 +28,7 @@ gate.
 Each automated dedicated-server smoke launch should:
 
 - install the packaged release jar and the separate observer built by fabricProbeJar
+- require deathMixin=true for the transformed ServerPlayer class
 - launch the exact dedicated Minecraft server runtime
 - use an isolated smoke run directory with accepted EULA and low-cost
   `server.properties`
@@ -149,3 +153,22 @@ If the client asset index changed, refresh it before rerunning the stock test.
 ~~~powershell
 .\gradlew.bat :smokelaunch:downloadAssets "-Pminecraft_version_profile=1.21.1" --no-daemon
 ~~~
+
+## Stock 26.4.1 clients
+
+The same script accepts --game 26.4.1 with Java 25. Populate the matching
+Loom assets and supply a fresh dedicated installation for the same game.
+Launch only one loader per test. The client classpath is pinned to Mojang's
+executable manifest and each library digest is checked at launch.
+
+~~~powershell
+.\gradlew.bat :smokelaunch:downloadAssets "-Pminecraft_version_profile=26.4.1" --no-daemon
+python -B scripts/vanilla_wipe.py --game 26.4.1 --install $fabric --fabric-api $api --jar $fabricJar
+python -B scripts/vanilla_wipe.py --game 26.4.1 --install $neo --jar $neoJar
+~~~
+
+On 2026-12-20 both stock 26.4.1 tests passed the same checks as 1.21.1,
+including two client chat logs and restart. The Fabric candidate used
+Loader 0.20.1, API 0.170.0+26.4.1 and SHA-256
+14a1894d378fccf8c2dc0bdbec1cf838c3da11bd14278935c5fbe6fc786c3305.
+NeoForge 26.4.1.3-beta used the [single candidate](neoforge-porting.md#2026-12-20-candidate-evidence).

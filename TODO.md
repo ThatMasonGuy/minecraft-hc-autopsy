@@ -1,5 +1,15 @@
 # HC Autopsy TODO
 
+## Installed candidate matrices verified
+
+One NeoForge candidate passed 24/24 dedicated server runs. One Fabric
+26.x candidate passed 8/8. Added an explicit Mixin minimum, checked the
+transformed death method, repeated the Fabric supported builds and tested
+1.21.1 and 26.4.1. Both loaders passed stock-client 26.4.1 wipe and restart,
+with unmodified NeoForge controls for server startup and command absence.
+Four offline observer tests pass. Next promote the three ranges, prepare
+player notes and repeat release-file verification before any publication.
+
 ## Combined Fabric candidate
 
 The 26.2 anchor generates one exact predicate list for seven stable 26.x
