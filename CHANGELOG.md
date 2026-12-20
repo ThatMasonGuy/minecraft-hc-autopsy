@@ -5,6 +5,10 @@ release notes in `gradle/release-notes/<mod_version>.md`.
 
 ## Unreleased
 
+- Prepared a shared 1.5.0 summary and installation guide for Modrinth and
+  CurseForge. Checked the original pages on main, the CurseForge-only
+  dispatch, command examples and the rendering of all 27 new blocks.
+
 - Prepared the 1.5.0 release documentation. Kept the empty NeoForge
   server comparison in the test record and the installation instructions
   focused on the mod. Rechecked the three builds and original store text.

@@ -18,19 +18,23 @@ the original Fabric copy. The owner approved merging, a fresh `main`
 rehearsal followed by both-store publication, the annotated tag and GitHub
 Release, and separate updates of both summaries and descriptions.
 
-1. After merge, check both original listings on `main`. Record the URLs, SHA
-   and skipped Modrinth step in the CurseForge-only run in the listing guide.
-2. Rehearse both stores from `main` and verify all three jars and six plans.
-   Publish from that exact SHA only after success. Follow the
-   [release guide](gradle/modrinth-publishing.md) for receipts and the tag.
-3. Review the multi-loader copy. Use the CLI for both descriptions and
-   Modrinth's summary. Use General in the CurseForge author portal only for
-   its short summary. Verify the final public pages and document results.
+[PR #8](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/pull/8)
+merged at `2a123a4b3bd5e279e1341d41ab0edf19f36eec00`. The
+[main build](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50644382365)
+passed and reproduced all three hashes. The [listing checks](gradle/modrinth-project-pages.md#live-update-record)
+matched the original copy. The CurseForge-only run skipped Modrinth.
 
-```powershell
-gh workflow run sync-store-pages.yml --ref main -f destination=both -f apply=false
-gh workflow run sync-store-pages.yml --ref main -f destination=curseforge -f apply=false
-```
+The revised store text covers both server loaders and their dependencies.
+Both CLI checks detected only the planned summary and description edits.
+All 27 rendered blocks matched the new Markdown in a local round trip.
+
+1. Review the [main dry run](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50644408358)
+   before publishing. Keep `main` at `2a123a4` through the upload. Verify
+   all store files and use that exact release SHA for the annotated tag.
+2. Merge the copy separately. Update the CurseForge short summary in
+   General. Use the CLI for both long descriptions and Modrinth's summary.
+   Check public results and log the final runs. Avoid repeating writes
+   during CFWidget caching or moderation.
 
 ## Migration log (newest first)
 
