@@ -1,5 +1,12 @@
 # HC Autopsy TODO
 
+## NeoForge overlap verified
+
+The standalone 1.21.1 candidate passed 26 tests, jar verification and the
+two-client Hardcore wipe, chat, duplicate, rollback and restart exercise.
+A release request for this candidate failed closed. See gradle/neoforge-porting.md.
+Next test the widest NeoForge range and combine Fabric 26.x if proved.
+
 ## Shared server logic and separate probes
 
 Fabric initialization, command, start, stop and join listeners now live

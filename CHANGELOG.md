@@ -5,6 +5,8 @@ release notes in `gradle/release-notes/<mod_version>.md`.
 
 ## Unreleased
 
+- Build a server-only NeoForge 1.21.1 prototype from shared code and verify a two-client wipe through restart.
+
 - Isolate Fabric callbacks and move smoke fixtures out of the server mod jar.
 
 - Add a stock-client Hardcore wipe and restart regression test against the packaged Fabric server.

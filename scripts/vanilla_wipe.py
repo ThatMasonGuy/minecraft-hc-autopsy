@@ -100,6 +100,7 @@ view-distance=3
 simulation-distance=3
 spawn-monsters=false
 level-type=minecraft:flat
+generator-settings={{"layers":[{{"block":"minecraft:bedrock","height":1}},{{"block":"minecraft:grass_block","height":1}}],"biome":"minecraft:plains"}}
 generate-structures=false
 level-seed=1701
 """)
