@@ -105,3 +105,27 @@ After a future candidate profile passes required smoke testing on every version
 in `modrinth_game_versions`, update its matrix records to `pass`. To make that
 profile publishable, move it from `candidate_minecraft_version_profiles` to
 `supported_minecraft_version_profiles`, then run the full release validation.
+
+## Stock 1.21.1 clients
+
+Run the selected 1.21.1 Fabric server smoke first. The test needs its disposable
+EULA, JAVA_HOME_21_X64 and the Loom 1.21.1 client, libraries and asset index
+(downloadAssets in the smokelaunch project if missing). Prepare a clean
+Fabric server with the official installer, Loader 0.18.4 and server.jar.
+Pass the matching Fabric API 0.116.12+1.21.1 file separately.
+
+~~~powershell
+python -B scripts/vanilla_wipe.py --install $server --fabric-api $api --jar $jar
+~~~
+
+Two small muted stock clients use only verified Mojang binaries and synthetic
+offline identities on a whitelisted loopback server. No launcher profile or
+account is used. The jar, logs, generated Hardcore world and isolated data
+directory stay in build/vanilla-wipe. The console kills one player, checks
+two snapshots and lifetime totals, kills the other and requires no second
+wipe. Both clients must receive the automatic summary, winners and requested
+full leaderboard. Continue must reverse the totals and the same run must
+resume after restart. Discord is unconfigured.
+
+On 2026-12-20 the 7c6dd7b Fabric 1.4.2 jar passed on Java 21. Its SHA-256 was
+41c44cfb931278a1346d5a2558b6670f139ca92e2ec0171746c485137859e601.

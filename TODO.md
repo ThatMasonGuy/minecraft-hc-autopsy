@@ -1,5 +1,20 @@
 # HC Autopsy TODO
 
+## 2026-12-20 - Fabric baseline
+
+Started codex/hc-autopsy-multiloader at 7c6dd7b after a clean 12-commit
+fast-forward. Gradle 9.8.0 on Temurin 25 detected Temurin 17 and Microsoft 21.
+All three 1.4.2 Fabric builds, JUnit, metadata and matrix checks passed.
+Two stock 1.21.1 clients proved a real first wipe, duplicate rejection, both
+leaderboards, continuation and restart (see gradle/smoke-tests.md).
+
+Next isolate Fabric callbacks, prove one NeoForge 1.21.1 server, test the
+broadest jars through 26.4.1, then add both-store rehearsal and separate
+CLI listing checks. Public IDs are 4eBkeUAl and 1866986, both hc-autopsy.
+Keep the original public wording. No merge, publication or listing edits.
+
+## Earlier Fabric milestones
+
 Modrinth listing copy: use the page’s existing compatibility list and Versions tab instead of duplicating them. The description links to GitHub for version requests and feature suggestions.
 
 - Listing refresh: updated the canonical Modrinth copy and aligned the README lead. Sync the summary and description from `gradle/modrinth-project-pages.md`; verify both fields against the API after writing. No release or version metadata change.

@@ -1,3 +1,6 @@
+# Local game logs produced by JUnit
+/logs/
+
 # gradle
 
 .gradle/

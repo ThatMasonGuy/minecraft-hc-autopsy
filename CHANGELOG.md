@@ -5,6 +5,8 @@ release notes in `gradle/release-notes/<mod_version>.md`.
 
 ## Unreleased
 
+- Add a stock-client Hardcore wipe and restart regression test against the packaged Fabric server.
+
 - Replace redundant version and download footers in Modrinth descriptions with a GitHub issue link for missing versions and feature requests.
 
 - Clarify HC Autopsy’s public feature summary and installation details in the canonical Modrinth copy and README.
