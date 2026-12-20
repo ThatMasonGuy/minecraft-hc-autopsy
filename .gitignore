@@ -44,5 +44,10 @@ replay_*.log
 *.hprof
 *.jfr
 
+# Python verification and downloaded release artifacts
+__pycache__/
+/validated/
+/release-report/
+
 # env
 .env

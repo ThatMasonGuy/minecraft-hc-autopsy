@@ -5,6 +5,8 @@ release notes in `gradle/release-notes/<mod_version>.md`.
 
 ## Unreleased
 
+- Added server-only Modrinth and CurseForge release planning, validation and recovery with mock upload tests. Kept the original Fabric-only Gradle path.
+
 - Prepare 1.5.0 with two Fabric jars and one NeoForge jar, per-release notes and hashes in Fabric plans.
 
 - Verify one Java 17 NeoForge jar across 24 installed servers and extend stock-client wipe checks to 26.4.1.

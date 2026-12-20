@@ -1,5 +1,14 @@
 # HC Autopsy TODO
 
+## Joint publisher rehearsal (2026-12-20)
+
+Prepared a default-dry manual workflow with three independent server workers,
+exact checked files, server tags, destination filters and Modrinth-to-CurseForge
+recovery. The local NeoForge 1.5.0 release passed all 24 installs. The full
+Fabric 1.5.0 gate is running. 25 offline tests and actionlint passed. Next
+verify hosted plans, port independent listing checks and refresh the handoff.
+No upload or listing change is authorized.
+
 ## 1.5.0 release profiles prepared
 
 Promoted the verified Java 17 NeoForge profile and combined Fabric 26.x
