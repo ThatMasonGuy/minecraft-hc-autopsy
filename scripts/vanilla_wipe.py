@@ -153,11 +153,14 @@ tutorialStep:none
                  "--quickPlayMultiplayer", f"{HOST}:{port}")
 
 
-def wait_for(process, log, marker):
+def wait_for(process, log, marker, *, player=None):
     end = time.monotonic() + 180
     while time.monotonic() < end:
-        if marker in log.read_text(errors="replace"):
+        text = log.read_text(errors="replace")
+        if marker in text:
             return
+        if player and any(player in line and "lost connection:" in line for line in text.splitlines()):
+            raise RuntimeError(f"{player} disconnected before joining. Check {log}")
         if process.poll() is not None:
             break
         time.sleep(.25)
@@ -215,10 +218,15 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--game", choices=LAUNCH, default="1.21.1")
     cli.add_argument("--install", required=True, type=Path, help="Clean Fabric or NeoForge server installation")
-    cli.add_argument("--jar", required=True, type=Path)
+    mode = cli.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--jar", type=Path)
+    mode.add_argument("--clean-neoforge", action="store_true",
+                      help="Compare vanilla logins on the same installed NeoForge pin with an empty mods folder")
     cli.add_argument("--fabric-api", type=Path, help="Required for Fabric only")
     cli.add_argument("--eula", type=Path, default=ROOT / "build/smoke-run/1.21.1/smokelaunch/hc-autopsy-server-only/eula.txt")
     args = cli.parse_args()
+    if args.clean_neoforge and args.fabric_api:
+        cli.error("The clean NeoForge control requires an empty mods directory")
     jdk = 25 if args.game.startswith("26.") else 21
     java = Path(os.environ[f"JAVA_HOME_{jdk}_X64"]) / ("bin/java.exe" if WINDOWS else "bin/java")
     classpath = vanilla_classpath(args.game)
@@ -231,9 +239,12 @@ def main():
     folder = run / "server"
     data = folder / "test-data"
     launch = stage(args, folder, port)
+    if args.clean_neoforge:
+        require(not any((folder / "mods").iterdir()), "Expected an empty control")
+        print("Clean NeoForge login control", flush=True)
     children = []
     try:
-        for attempt in range(2):
+        for attempt in range(1 if args.clean_neoforge else 2):
             log = folder / f"server-{attempt}.log"
             server = start(java, folder, "-Xmx2G", "-XX:ActiveProcessorCount=4", f"-Dhcautopsy.dataDir={data}",
                            *launch, "nogui", log=log.name, stdin=subprocess.PIPE)
@@ -244,16 +255,24 @@ def main():
             if attempt == 0:
                 for name in PLAYERS:
                     children.append(client(java, run / name, port, classpath))
-                    wait_for(server, log, name + " joined the game")
+                    wait_for(server, log, name + " joined the game", player=name)
+                    print(name, "joined", flush=True)
                     output = (run / name / "console.log").read_text(errors="replace")
                     require("Reloading ResourceManager: vanilla" in output and
                             f"Connecting to {HOST}, {port}" in output, "Unexpected client configuration")
                 time.sleep(4)
-                run_id = verify(server, log, data)
+                if args.clean_neoforge:
+                    require("HC Autopsy initializing" not in log.read_text(errors="replace") and not data.exists(),
+                            "Unexpected mod activity in control")
+                else:
+                    run_id = verify(server, log, data)
             else:
                 wait_for(server, log, "Resuming existing run: " + run_id)
             command(server, "stop")
             require(server.wait(timeout=100) == 0, "Server did not shut down cleanly")
+        if args.clean_neoforge:
+            print("HCAUTOPSY_CLEAN_LOGIN_PASS")
+            return
         for name in PLAYERS:
             verify_chat(run / name / "console.log")
         print("HCAUTOPSY_VANILLA_WIPE_PASS", run_id)

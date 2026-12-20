@@ -1,5 +1,16 @@
 # HC Autopsy TODO
 
+## Vanilla client and upgrade retest (2026-12-20)
+
+All four loader/game combinations completed the 1.5.0 two-player wipe and
+restart scenario. NeoForge 26.4.1.3-beta passed once in four attempts.
+Player two also disconnected on an empty install during network filter
+setup. Preserve the beta warning. Added --clean-neoforge with no automatic
+retries and tests for failing closed. See gradle/smoke-tests.md for counts,
+the control, the six-file 1.4.2 migration check and reproduction steps.
+All 51 offline tests passed. The local full gate and three pairs of store plans passed.
+Check the hosted report before handing off the draft.
+
 ## Operating guides refreshed (2026-12-20)
 
 Updated AGENTS, README, the profile guide, testing and the compatibility

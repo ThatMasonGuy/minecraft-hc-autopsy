@@ -95,3 +95,12 @@ python -B modules/neoforge/smoke.py 1.20.2-26.4.1 --release --jobs 2
 The launcher verifies the original and staged hashes on each launch,
 requires all games in release mode and exports report.json with the exact
 pins and corresponding logs under build/smoke-logs/neoforge-1.20.2-26.4.1.
+
+## Troubleshoot stock-client logins
+
+Use the [empty server comparison](smoke-tests.md#empty-neoforge-login-control)
+when a stock client cannot complete configuration. Preserve the failed join
+count and the network exception. NeoForge 26.4.1.3-beta exhibited this on
+both a release installation and an empty one. A clean launcher smoke pass
+alone does not establish reliable vanilla login. Recheck the stock clients
+against the next available pin before removing the warning.

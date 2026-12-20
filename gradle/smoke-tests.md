@@ -168,3 +168,68 @@ including two client chat logs and restart. The Fabric candidate used
 Loader 0.20.1, API 0.170.0+26.4.1 and SHA-256
 14a1894d378fccf8c2dc0bdbec1cf838c3da11bd14278935c5fbe6fc786c3305.
 NeoForge 26.4.1.3-beta used the [single candidate](neoforge-porting.md#2026-12-20-candidate-evidence).
+
+## Empty NeoForge login control
+
+When vanilla clients disconnect during configuration, keep the failed
+server and client logs and repeat on an empty server. Use the same
+installed NeoForge libraries, game, JDK and EULA. For example, set
+`$neo` to the 26.4.1 installed server directory and run
+
+```powershell
+python -B scripts/vanilla_wipe.py --game 26.4.1 --install $neo --clean-neoforge
+```
+
+This diagnostic creates a fresh local server with an empty `mods` folder,
+starts the same two hash-checked clients in order, then stops the server.
+It requires two joins for `HCAUTOPSY_CLEAN_LOGIN_PASS`. A disconnect
+fails immediately. Never count an empty control as a wipe test. For
+the actual mod, use `--jar` and require `HCAUTOPSY_VANILLA_WIPE_PASS`
+without reconnects. No client failures are retried by either command.
+
+## Legacy storage on 1.21.1
+
+On 2026-12-20 the original Fabric 1.4.2 stock-client fixture supplied an
+active run with two players and one continuation. In a disposable NeoForge
+1.5.0 server, copy that fixture under `config/hc-autopsy` and point
+`-Dhcautopsy.dataDir` at a fresh folder. Verify migration and resumption,
+issue `hcautopsy status` and stop. Start a fresh Fabric 1.5.0 installation
+against the same data folder with a separate legacy copy and an extra
+sentinel file. Require resumption without importing the sentinel.
+
+Both installations resumed `world__20261220-195202`. The original, legacy
+and destination JSON files stayed byte-identical after both stops. The
+six files covered the config, player-name cache, run metadata including
+continuation history, aggregate and both player snapshots. No production
+save or webhook was used.
+
+## Release multiplayer checks on 2026-12-20
+
+Each test used two stock clients on a fresh loopback Hardcore world, a
+server with the local 1.5.0 release file and no test observer, and a
+second start against the same data. The passing runs checked two snapshots,
+one counted death, no change on a second death, the summary and both
+leaderboards in each client log, lifetime rollback and the original run ID.
+
+| Game | Server pin | Complete runs / attempts | Passing run ID |
+| --- | --- | --- | --- |
+| 1.21.1 | Fabric 0.18.4, API 0.116.12+1.21.1 | 1/1 | `world__20261220-202734` |
+| 1.21.1 | NeoForge 21.1.268 | 1/1 | `world__20261220-202849` |
+| 26.4.1 | Fabric 0.20.1, API 0.170.0+26.4.1 | 1/1 | `world__20261220-203005` |
+| 26.4.1 | NeoForge 26.4.1.3-beta | 1/4 | `world__20261220-203706` |
+
+**26.4.1 beta caveat.** The first three release attempts logged a duplicate
+`neoforge:vanilla_filter` while handling `ServerboundFinishConfigurationPacket`.
+AutopsyOne joined and AutopsyTwo disconnected before join. A separate
+empty-mods control on the identical installed pin also lost the second
+player during configuration, with `NoSuchElementException` for
+`VanillaConnectionNetworkFilter` in `NetworkFilters.cleanIfNecessary`.
+This isolates a login failure independent of HC Autopsy. The fourth fresh
+attempt passed on the unchanged file with no reconnects after the local
+Gradle matrix finished. The timing does not establish a cause.
+
+The earlier candidate also passed. All 42 class files matched the release.
+Only the two TOML files differed. Keep the strict failures visible and test
+a newer pin on an empty server and the release jar before revising this
+warning. The automated dedicated-server matrix checks server behavior
+without connected players. It cannot detect the login problem.
