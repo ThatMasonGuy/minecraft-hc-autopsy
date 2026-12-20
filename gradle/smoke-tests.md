@@ -81,6 +81,20 @@ Every release pin must pass. The launcher saves `<game>-server.log` and one
 [publishing workflow](modrinth-publishing.md) reads both formats, verifies
 the packaged metadata and checks the file hashes before producing store plans.
 
+## 1.5.0 release verification
+
+On 2026-12-21 in Brisbane, the [main rehearsal](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50644408358)
+and [release](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50647867198) both tested [`2a123a4`](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/commit/2a123a4b3bd5e279e1341d41ab0edf19f36eec00).
+Each passed all 50 launches. The [evidence index](smoke-tests.json)
+links each released game to the final validation job by ID.
+
+- [Fabric 1.20 through 1.21.11](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50647867198/job/156284858968) passed 19 launches.
+- [Fabric 26.1 through 26.4.1](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50647867198/job/156284858956) passed seven.
+- [NeoForge 1.20.2 through 26.4.1](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50647867198/job/156284858924) passed 24.
+
+The [uploaded files](modrinth-publishing.md#150-release) matched the
+three hashes below. Recheck the exact bytes and logs for each new release.
+
 ## 1.5.0 release rehearsal
 
 The [stable Minecraft dry run](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50617809698)
@@ -97,8 +111,8 @@ The [evidence index](smoke-tests.json) records each game, loader and JDK.
 Gradle reads the Fabric records. The independent installed NeoForge gate
 reads [profiles.json](../modules/neoforge/profiles.json) and generates a new
 report on each run. See [multiplayer results](#release-multiplayer-checks-on-2026-12-20)
-for the stock-client tests and empty server control. Use these SHA-512 values to compare
-rehearsal files only. Validate any new publish revision independently.
+for the stock-client tests and empty server control. The following SHA-512
+values apply to the rehearsal and the published 1.5.0 files.
 
 ```text
 1.20-1.21.11
