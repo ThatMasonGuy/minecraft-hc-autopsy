@@ -7,9 +7,9 @@ jars and their changelogs. Listing changes use a separate
 [manual workflow](../.github/workflows/sync-store-pages.yml). The project
 icon is `src/main/resources/assets/hc-autopsy/icon.png`.
 
-The copy below matches the released Fabric listing. Keep it intact during
-the 1.5.0 review. Revisit the summary, opening paragraphs, audience and
-install instructions only when a live multi-loader listing is requested.
+The copy below covers Fabric and NeoForge. Use the same short summary
+on both stores. Update it in CurseForge General separately when approved,
+then check the rendered text and both summaries with the CLI.
 
 ## Sync the listings
 
@@ -143,66 +143,48 @@ The command reads the rendered result back and reports summary drift separately.
 
 ## Summary
 
-Hardcore death stats, run history, and player leaderboards for Fabric servers. Optional Discord wipe summaries.
+Hardcore death stats, run history, and player leaderboards for Fabric and NeoForge servers. Optional Discord wipe summaries.
 
 ## Description
 
 What happened when your Hardcore Minecraft run ended? HC Autopsy logs the first player death as a wipe, saves the death details and snapshots every player’s vanilla stats. Compare runs and lifetime totals after a server reset without digging through old saves or chat logs.
 
-After each wipe, the mod posts an in-game summary and category-coloured leaderboards for playtime, blocks broken, damage taken, damage dealt and diamond ore mined. A Discord webhook can optionally post the results too. HC Autopsy runs on the dedicated Fabric server only; players do not need a client mod.
+HC Autopsy runs on dedicated Fabric and NeoForge servers. Use it for Hardcore challenges, limited-life runs and community worlds with seasonal resets. Players can join with vanilla clients.
+
+After a wipe, everyone sees a summary in chat and leaderboards for playtime, blocks broken, damage taken, damage dealt and diamond ore mined. You can also send the results to Discord with a webhook.
 
 ## Features
 
-- Persistent Hardcore wipe history across server resets
-- First-death wipe detection for active runs
-- Death message, damage source, attacker, player, and world metadata
-- Raw vanilla player stat snapshots for complete stat fidelity
-- Stores per-run metadata, per-player snapshots, aggregated run totals, and
-  cached player names
-- Maintains lifetime player and server totals across wiped runs
-- In-game wipe summary and post-wipe stat leaderboard after stat capture
-  completes
-- `/hcautopsy` commands for status, run history, cached players, player totals,
-  server totals, and lifetime leaderboards
-- Operator/console-safe tools for continuing a wiped run, recalculating
-  lifetime totals, reloading config, broadcasting full post-wipe leaderboards,
-  and testing Discord webhooks
-- Optional Discord webhook notifications for wipe summaries and category-colored
-  post-wipe leaderboards
-- Automatic post-wipe awards for playtime, blocks broken, damage taken, damage
-  dealt, and diamonds mined
-- Launcher-agnostic app-data storage with first-launch migration from the old
-  `config/hc-autopsy/` folder
-- Defensive config/data loading and atomic writes for persisted HC Autopsy data
-- Server-only install; no client mod required
+- **Wipe details** include the world, run duration, player, death message, damage source and attacker.
+- **Run history** keeps each player's vanilla stat snapshot, the totals for the run and a cache of player names.
+- **Lifetime totals** combine completed wipes across worlds. If an operator continues a wiped run, HC Autopsy excludes it from the totals until it ends again.
 
-## Good for
+## Commands to try
 
-- Hardcore Fabric servers
-- Challenge and limited-life runs
-- Community worlds with seasonal resets
-- Post-wipe stat review
-- Comparing lifetime playtime, deaths, distance walked, and jumps
-- Calling out the run's biggest post-wipe stat winners
-- Rebroadcasting full post-wipe rankings to game chat and Discord
-- Long-term server history
-- Discord communities that want automatic wipe summaries
-- Players who want the receipts after a run goes wrong
+- `/hcautopsy run last` shows how your last run ended.
+- `/hcautopsy run list` opens a clickable history of recent runs.
+- `/hcautopsy leaderboard playtime` ranks players across wiped runs. You can also rank them by `deaths`, `walked` or `jumps`.
+- `/hcautopsy player <name> totals` shows one player's lifetime stats.
+- `/hcautopsy server totals` shows what everyone accomplished across runs.
 
-## Install note
+Operators can use `/hcautopsy leaderboard postwipe` to share the latest rankings in chat and on Discord. They can also continue a run, recalculate totals, reload the config and test the Discord webhook.
 
-Install Fabric Loader, Fabric API, and the HC Autopsy jar that matches your
-Minecraft version.
+## Installation
 
-HC Autopsy is designed for server-side use. Install it in the dedicated Fabric
-server `mods` folder. It does not need to be installed on players' clients.
+HC Autopsy 1.5.0 supports stable Minecraft Java Edition releases only. Choose the file for your server's loader and exact Minecraft version.
 
-HC Autopsy stores config and run history outside launcher-local `.minecraft`
-folders:
+- **Fabric** requires Fabric Loader and the matching Fabric API. Choose the jar for 1.20–1.21.11 or 26.1–26.4.1.
+- **NeoForge** uses one file for 1.20.2 through 26.4.1. No additional mods are required.
 
-- Windows: `%APPDATA%\TempestStudios\HC-Autopsy\`
-- macOS: `~/Library/Application Support/TempestStudios/HC-Autopsy/`
-- Linux: `$XDG_DATA_HOME/tempest-studios/hc-autopsy/` or
+Put one HC Autopsy jar in the dedicated server's `mods` folder. On Fabric, put Fabric API there too. Start the server and run `/hcautopsy` to check the active run.
+
+## Run history and configuration
+
+HC Autopsy keeps your settings and run history outside the world folder so they survive a reset. For Discord notifications, open `config.json` in the folder below and set `discordWebhookUrl`.
+
+- **Windows** `%APPDATA%\TempestStudios\HC-Autopsy\`
+- **macOS** `~/Library/Application Support/TempestStudios/HC-Autopsy/`
+- **Linux** `$XDG_DATA_HOME/tempest-studios/hc-autopsy/` or
   `~/.local/share/tempest-studios/hc-autopsy/`
 
 On first launch, existing `config/hc-autopsy/` data is copied to the new
@@ -215,6 +197,18 @@ Is your Minecraft version missing, or is there a feature you’d like to see?
 [Open a GitHub issue](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/issues/new). Include the mod name and Minecraft version so I can look into it.
 
 ## Live Update Record
+
+- 2026-12-21. Verified the original public copy after [PR #8](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/pull/8)
+  merged at `2a123a4b3bd5e279e1341d41ab0edf19f36eec00`.
+  [Both stores](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50644972535)
+  passed. The logs confirmed an exact Modrinth match for `4eBkeUAl` and
+  a matching summary and rendered body for CurseForge `1866986`.
+  The [CurseForge-only check](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50644433471)
+  passed with the live Modrinth step skipped. Both ran 23 offline tests
+  with `apply=false`. An [earlier read](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50644413387)
+  was still queued with no assigned job when the second check started.
+  The shared copy above now targets Fabric and NeoForge. Verify both
+  summaries and descriptions again after the 1.5.0 listing changes.
 
 - 2026-12-20. Migrated the original HC Autopsy copy from `7c6dd7b`.
   The one-line summary and full Markdown including line breaks compare
