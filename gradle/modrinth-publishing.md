@@ -71,6 +71,32 @@ nonempty profile selections for each of three destinations offline produced
 21 matching results. A missing version ID blocks the entire selection.
 Upload and recovery tests used mocks. No live store changes.
 
+## 1.5.0 release
+
+On 2026-12-21 in Brisbane, [PR #8](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/pull/8) shipped from
+[`2a123a4b3bd5e279e1341d41ab0edf19f36eec00`](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/commit/2a123a4b3bd5e279e1341d41ab0edf19f36eec00).
+The [main dry run](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50644408358)
+produced six plans and no uploads. [The first live attempt](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50646272929)
+stopped during validation after a Maven HTTP 429 and a NeoForge 1.21.2
+timeout after saving. The release job was skipped. All 24 installed
+servers passed locally before a fresh dispatch at the same commit.
+
+The [successful run](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50647867198) passed [all 50 server tests](smoke-tests.md#150-release-verification).
+Its six plans matched the dry run. The [release job](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50647867198/job/156289460203)
+published all three server jars to both stores.
+
+| Selector | Modrinth version | CurseForge file |
+| --- | --- | --- |
+| `1.20-1.21.11` | [xjD7kGGc](https://modrinth.com/mod/hc-autopsy/version/xjD7kGGc) | [10472652](https://www.curseforge.com/minecraft/mc-mods/hc-autopsy/files/10472652) |
+| `26.1-26.4.1` | [VKuFA3dt](https://modrinth.com/mod/hc-autopsy/version/VKuFA3dt) | [10472653](https://www.curseforge.com/minecraft/mc-mods/hc-autopsy/files/10472653) |
+| `neoforge-1.20.2-26.4.1` | [fpSOIBKl](https://modrinth.com/mod/hc-autopsy/version/fpSOIBKl) | [10472654](https://www.curseforge.com/minecraft/mc-mods/hc-autopsy/files/10472654) |
+
+Modrinth listed all three releases and CurseForge approved all three
+files. The game and loader labels matched the plans. All six downloads
+matched the tested bytes. The annotated tag and [GitHub Release](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/releases/tag/v1.5.0)
+use the publishing commit. Later [listing changes](modrinth-project-pages.md#live-update-record)
+are independent of that tag.
+
 ## Authorized release only
 
 After approval, dispatch a fresh run at the current `main` SHA with the

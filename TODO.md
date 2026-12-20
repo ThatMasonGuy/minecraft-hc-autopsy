@@ -1,40 +1,31 @@
 # HC Autopsy TODO
 
-## Current handoff | 1.5.0 release preparation, 2026-12-21
+## Current handoff | 1.5.0 published, 2026-12-21
 
-[PR #8](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/pull/8) targets
-stable Minecraft releases only. Fabric covers 19 remapped and 7 official-name
-games. The one NeoForge jar covers 24 games, including 10 beta loader pins.
-The [previous rehearsal](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50617809698)
-passed all 50 server launches and matched local files and six plans.
-See [the verification record](gradle/smoke-tests.md#150-release-rehearsal)
-for the stock clients, 231 excluded non-release IDs and release hashes.
-Keep the empty-server control in engineering records. The loader behavior
-also occurred without HC Autopsy and is outside the mod's release notes.
+[PR #8](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/pull/8) merged at `2a123a4b3bd5e279e1341d41ab0edf19f36eec00`.
+The [main rehearsal](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50644408358)
+and [release](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50647867198) each passed all 50 server launches.
+Both produced the same six store plans. The annotated tag
+[`v1.5.0`](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/releases/tag/v1.5.0)
+points to the exact publishing commit.
 
-On 2026-12-21 both local builds, the matrix check, 53 Python tests and
-actionlint passed. Both stores showed 1.4.2 and both CLI checks matched
-the original Fabric copy. The owner approved merging, a fresh `main`
-rehearsal followed by both-store publication, the annotated tag and GitHub
-Release, and separate updates of both summaries and descriptions.
+| Jar | Stable games | Modrinth listed | CurseForge approved |
+| --- | ---: | --- | --- |
+| Fabric 1.20 to 1.21.11 | 19 | `xjD7kGGc` | `10472652` |
+| Fabric 26.1 to 26.4.1 | 7 | `VKuFA3dt` | `10472653` |
+| NeoForge 1.20.2 to 26.4.1 | 24 | `fpSOIBKl` | `10472654` |
 
-[PR #8](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/pull/8)
-merged at `2a123a4b3bd5e279e1341d41ab0edf19f36eec00`. The
-[main build](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50644382365)
-passed and reproduced all three hashes. The [listing checks](gradle/modrinth-project-pages.md#live-update-record)
-matched the original copy. The CurseForge-only run skipped Modrinth.
+All six [downloads](gradle/modrinth-publishing.md#150-release) matched
+the tested files. See [server evidence](gradle/smoke-tests.md#150-release-verification)
+for the jobs, hashes, stock clients and excluded non-release game IDs.
+Keep exact stable Minecraft versions on both stores. Ten NeoForge
+pins are beta builds for stable games.
 
-The revised store text covers both server loaders and their dependencies.
-Both CLI checks detected only the planned summary and description edits.
-All 27 rendered blocks matched the new Markdown in a local round trip.
-
-1. Review the [main dry run](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50644408358)
-   before publishing. Keep `main` at `2a123a4` through the upload. Verify
-   all store files and use that exact release SHA for the annotated tag.
-2. Merge the copy separately. Update the CurseForge short summary in
-   General. Use the CLI for both long descriptions and Modrinth's summary.
-   Check public results and log the final runs. Avoid repeating writes
-   during CFWidget caching or moderation.
+[PR #9](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/pull/9) merged the
+[shared listing copy](gradle/modrinth-project-pages.md#live-update-record)
+at `fd583bc`. Finish verifying both live summaries and descriptions.
+Check outstanding runs before taking any action. Use read-only CLI
+checks while caches refresh. Do not repeat a successful write.
 
 ## Migration log (newest first)
 

@@ -5,6 +5,16 @@ release notes in `gradle/release-notes/<mod_version>.md`.
 
 ## Unreleased
 
+## 1.5.0 - 2026-12-21
+
+- Published from `2a123a4b3bd5e279e1341d41ab0edf19f36eec00` in
+  [run 50647867198](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50647867198)
+  after main rehearsal 50644408358. All 50 launches passed in each run.
+  Modrinth listed `xjD7kGGc`, `VKuFA3dt` and `fpSOIBKl`. CurseForge approved
+  `10472652`, `10472653` and `10472654`. Verified all six downloads, updated
+  the [evidence index](gradle/smoke-tests.json) and created the annotated
+  tag and [GitHub Release](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/releases/tag/v1.5.0).
+
 - Prepared a shared 1.5.0 summary and installation guide for Modrinth and
   CurseForge. Checked the original pages on main, the CurseForge-only
   dispatch, command examples and the rendering of all 27 new blocks.
@@ -46,6 +56,8 @@ release notes in `gradle/release-notes/<mod_version>.md`.
 - Isolate Fabric callbacks and move smoke fixtures out of the server mod jar.
 
 - Add a stock-client Hardcore wipe and restart regression test against the packaged Fabric server.
+
+## Earlier changes after 1.4.0
 
 - Replace redundant version and download footers in Modrinth descriptions with a GitHub issue link for missing versions and feature requests.
 
