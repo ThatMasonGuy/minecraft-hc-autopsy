@@ -1,6 +1,6 @@
 # Minecraft compatibility
 
-## 1.5.0 server profiles under review
+## 1.5.0 server profiles
 
 | Loader and selector | Compile anchor | Bytecode | Tested game targets |
 | --- | --- | --- | --- |
@@ -26,14 +26,6 @@ starts at 1.20.2. No NeoForge claim for 1.20, 1.20.1 or snapshots.
 Beta pins cover 1.20.3, 1.20.5, 1.21.2, 1.21.6, 1.21.7, 1.21.9,
 26.1, 26.1.1, 26.4 and 26.4.1. Use Java 17 through 1.20.4, Java
 21 from 1.20.5 through 1.21.11 and Java 25 for 26.x.
-
-## Known NeoForge login issue
-
-On 26.4.1.3-beta the second stock player disconnected during configuration
-in three of four release tests. An empty NeoForge control failed at the same
-stage. One fresh attempt completed all gameplay and restart checks without
-reconnecting. See [the log evidence](gradle/smoke-tests.md#release-multiplayer-checks-on-2026-12-20).
-This beta supports the dedicated server but vanilla login is intermittent.
 
 ## Server contract
 

@@ -97,7 +97,7 @@ The [evidence index](smoke-tests.json) records each game, loader and JDK.
 Gradle reads the Fabric records. The independent installed NeoForge gate
 reads [profiles.json](../modules/neoforge/profiles.json) and generates a new
 report on each run. See [multiplayer results](#release-multiplayer-checks-on-2026-12-20)
-for the separate NeoForge login caveat. Use these SHA-512 values to compare
+for the stock-client tests and empty server control. Use these SHA-512 values to compare
 rehearsal files only. Validate any new publish revision independently.
 
 ```text
@@ -270,7 +270,7 @@ the unchanged jar from the original rehearsal.
 | 26.4.1 | Fabric 0.20.1, API 0.170.0+26.4.1 | 1/1 | `world__20261220-211705` |
 | 26.4.1 | NeoForge 26.4.1.3-beta | 1/4 | `world__20261220-203706` |
 
-**26.4.1 beta caveat.** The first three release attempts logged a duplicate
+**NeoForge 26.4.1.3-beta control.** The first three release attempts logged a duplicate
 `neoforge:vanilla_filter` while handling `ServerboundFinishConfigurationPacket`.
 AutopsyOne joined and AutopsyTwo disconnected before join. A separate
 empty-mods control on the identical installed pin also lost the second
@@ -281,7 +281,6 @@ attempt passed on the unchanged file with no reconnects after the local
 Gradle matrix finished. The timing does not establish a cause.
 
 The earlier candidate also passed. All 42 class files matched the release.
-Only the two TOML files differed. Keep the strict failures visible and test
-a newer pin on an empty server and the release jar before revising this
-warning. The automated dedicated-server matrix checks server behavior
-without connected players. It cannot detect the login problem.
+Only the two TOML files differed. Test future pins on an empty server
+and with the release jar. The dedicated-server matrix runs without
+connected players, so it cannot check client login.

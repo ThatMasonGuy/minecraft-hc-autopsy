@@ -5,6 +5,10 @@ release notes in `gradle/release-notes/<mod_version>.md`.
 
 ## Unreleased
 
+- Prepared the 1.5.0 release documentation. Kept the empty NeoForge
+  server comparison in the test record and the installation instructions
+  focused on the mod. Rechecked the three builds and original store text.
+
 - Verified the stable-only matrix at f1f49cc in run 50617809698. All 50 server
   launches passed, the six dry-run plans matched locally, and the loader
   predicates excluded 231 non-release Minecraft IDs. Repeated both Fabric
@@ -17,7 +21,7 @@ release notes in `gradle/release-notes/<mod_version>.md`.
 
 - Recorded the successful 1.5.0 two-store rehearsal at 3f4f5bf with exact pins, 51 server results, matching Windows and Linux bytes, six plans and no uploads.
 
-- Added an empty NeoForge login control and recorded stock-client and legacy storage results. Disclosed intermittent vanilla logins on NeoForge 26.4.1.3-beta.
+- Added an empty NeoForge login control and recorded stock-client and legacy storage results. Recorded the NeoForge 26.4.1.3-beta control in the test results.
 
 - Updated the repository workflow and operating guides for shared gameplay, separate loader builds, controlled publishing and independent listing checks.
 

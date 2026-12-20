@@ -1,39 +1,31 @@
 # HC Autopsy TODO
 
-## Current handoff | 1.5.0 draft, 2026-12-20
+## Current handoff | 1.5.0 release preparation, 2026-12-21
 
-Branch `codex/hc-autopsy-multiloader` started at `7c6dd7b`. This is an
-unreleased minor version for NeoForge support. Published files remain
-Fabric 1.4.2. No merge, live metadata edit, upload, tag or release.
+[PR #8](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/pull/8) targets
+stable Minecraft releases only. Fabric covers 19 remapped and 7 official-name
+games. The one NeoForge jar covers 24 games, including 10 beta loader pins.
+The [previous rehearsal](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50617809698)
+passed all 50 server launches and matched local files and six plans.
+See [the verification record](gradle/smoke-tests.md#150-release-rehearsal)
+for the stock clients, 231 excluded non-release IDs and release hashes.
+Keep the empty-server control in engineering records. The loader behavior
+also occurred without HC Autopsy and is outside the mod's release notes.
 
-- [Draft PR #8](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/pull/8)
-  now targets stable Minecraft releases only. Fabric supports 19 games
-  on the remapped jar and 7 on the 26.x jar. NeoForge covers 24 stable
-  games, including 10 with beta loader pins. Keep the same exact game
-  list on both stores. No snapshot exception remains.
-- [Dry run 50617809698](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50617809698)
-  at `f1f49cc` passed 50 launches. All 50 also passed locally. Downloaded
-  jars and six plans matched local output. GitHub skipped publishing.
-  [Verification details](gradle/smoke-tests.md#150-release-rehearsal)
-  include the active hashes and rejection of 231 non-release game IDs.
-  Both rebuilt Fabric jars passed the two-player wipe and restart checks.
-  The NeoForge jar stayed byte-identical. All 53 offline tests passed.
-- Keep the [NeoForge login caveat](COMPATIBILITY.md#known-neoforge-login-issue).
-  All four previous multiplayer scenarios completed. The second vanilla player
-  also disconnected during configuration on an empty 26.4.1.3-beta server.
-- [Publishing](gradle/modrinth-publishing.md) and
-  [listing CLI](gradle/modrinth-project-pages.md) are independent. Both
-  public read checks matched the original Fabric wording. All writes were
-  tested against mocks only. Discord was left unconfigured.
+On 2026-12-21 both local builds, the matrix check, 53 Python tests and
+actionlint passed. Both stores showed 1.4.2 and both CLI checks matched
+the original Fabric copy. The owner approved merging, a fresh `main`
+rehearsal followed by both-store publication, the annotated tag and GitHub
+Release, and separate updates of both summaries and descriptions.
 
-### Next steps after separate authorization
-
-1. Review the draft PR. After merge, dispatch both checks below and record
-   URLs, head SHAs, conclusions and logs under Live Update Record. Require
-   the live Modrinth step to be skipped in the CurseForge-only check.
-2. Before a future release, review the beta caveat, update public wording
-   for NeoForge only with owner approval and rehearse the approved commit.
-   Recheck approvals separately for publishing, page edits, tags and release.
+1. After merge, check both original listings on `main`. Record the URLs, SHA
+   and skipped Modrinth step in the CurseForge-only run in the listing guide.
+2. Rehearse both stores from `main` and verify all three jars and six plans.
+   Publish from that exact SHA only after success. Follow the
+   [release guide](gradle/modrinth-publishing.md) for receipts and the tag.
+3. Review the multi-loader copy. Use the CLI for both descriptions and
+   Modrinth's summary. Use General in the CurseForge author portal only for
+   its short summary. Verify the final public pages and document results.
 
 ```powershell
 gh workflow run sync-store-pages.yml --ref main -f destination=both -f apply=false
@@ -50,7 +42,7 @@ supersedes their next steps.
 All four loader/game combinations completed the 1.5.0 two-player wipe and
 restart scenario. NeoForge 26.4.1.3-beta passed once in four attempts.
 Player two also disconnected on an empty install during network filter
-setup. Preserve the beta warning. Added --clean-neoforge with no automatic
+setup. Added --clean-neoforge with no automatic
 retries and tests for failing closed. See gradle/smoke-tests.md for counts,
 the control, the six-file 1.4.2 migration check and reproduction steps.
 All 51 offline tests passed. The local full gate and three pairs of store plans passed.

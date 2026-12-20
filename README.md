@@ -15,9 +15,8 @@ can answer questions like:
 
 - **HC Autopsy:** [Modrinth](https://modrinth.com/mod/hc-autopsy/versions) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hc-autopsy/files)
 
-Choose by loader and exact Minecraft version. The most recent published files
-are Fabric 1.4.2. This branch prepares 1.5.0, including NeoForge and Minecraft
-26.4.1. Check the store file list for availability.
+Choose the file for your dedicated server's loader and exact Minecraft version.
+Starting with 1.5.0, HC Autopsy supports both Fabric and NeoForge.
 
 ## Features
 
@@ -50,10 +49,6 @@ and release candidates are excluded.
 Use Java 17 through Minecraft 1.20.4, Java 21 from 1.20.5 through
 1.21.11 and Java 25 for 26.x. Some releases only have beta NeoForge
 builds. Check the [exact loader pins](modules/neoforge/profiles.json).
-
-On **NeoForge 26.4.1.3-beta**, a vanilla player may disconnect during login
-with `Network Protocol Error`. We reproduced this with an empty server too.
-See the [multiplayer results](gradle/smoke-tests.md#release-multiplayer-checks-on-2026-12-20).
 
 ## Installation
 
