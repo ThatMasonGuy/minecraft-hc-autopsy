@@ -1,5 +1,46 @@
 # HC Autopsy TODO
 
+## Current handoff | 1.5.0 draft, 2026-12-20
+
+Branch `codex/hc-autopsy-multiloader` started at `7c6dd7b`. This is an
+unreleased minor version for NeoForge support. Published files remain
+Fabric 1.4.2. No merge, live metadata edit, upload, tag or release.
+
+- [Both-store dry run](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50613037769)
+  at `3f4f5bf` passed 27 Fabric and 24 NeoForge dedicated launches. Verified
+  all downloaded logs, matching local/hosted bytes and six plans, skipped
+  upload and no receipts. Later changes isolate imports for the listing
+  CLI, add tests, evidence and docs. Rechecked the downloaded artifacts
+  with the final publisher. [Hashes and steps](gradle/smoke-tests.md#150-release-rehearsal).
+- [Compatibility](COMPATIBILITY.md) records 10 beta pins and the sole absent
+  CurseForge label, `26.3-snapshot-1`. All four stock multiplayer scenarios
+  completed. Keep the NeoForge 26.4.1 login warning. Three attempts failed
+  before the second join. An empty install also failed during configuration.
+  The fourth modded attempt passed with no reconnects. Recheck a new pin.
+- [Publishing](gradle/modrinth-publishing.md) and
+  [listing CLI](gradle/modrinth-project-pages.md) are independent. Both
+  public read checks matched the original Fabric wording. All writes were
+  tested against mocks only. Discord was left unconfigured.
+
+### Next steps after separate authorization
+
+1. Review the draft PR. After merge, dispatch both checks below and record
+   URLs, head SHAs, conclusions and logs under Live Update Record. Require
+   the live Modrinth step to be skipped in the CurseForge-only check.
+2. Before a future release, review the beta caveat, update public wording
+   for NeoForge only with owner approval and rehearse the approved commit.
+   Recheck approvals separately for publishing, page edits, tags and release.
+
+```powershell
+gh workflow run sync-store-pages.yml --ref main -f destination=both -f apply=false
+gh workflow run sync-store-pages.yml --ref main -f destination=curseforge -f apply=false
+```
+
+## Migration log (newest first)
+
+The entries below describe the state at each commit. The handoff above
+supersedes their next steps.
+
 ## Vanilla client and upgrade retest (2026-12-20)
 
 All four loader/game combinations completed the 1.5.0 two-player wipe and

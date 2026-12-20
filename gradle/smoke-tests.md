@@ -69,7 +69,7 @@ Each automated dedicated-server smoke launch should:
 
 Dedicated-server smoke should not require `xvfb`.
 
-The Fabric evidence index is tracked in
+The evidence index for both loaders is tracked in
 
 ```text
 gradle/smoke-tests.json
@@ -80,6 +80,36 @@ Every release pin must pass. The launcher saves `<game>-server.log` and one
 `report.json` with the mod hash, probe hash and per-game results. The joint
 [publishing workflow](modrinth-publishing.md) reads both formats, verifies
 the packaged metadata and checks the file hashes before producing store plans.
+
+## 1.5.0 release rehearsal
+
+The [both-store dry run](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50613037769)
+on 2026-12-20 at `3f4f5bf7c0a00e7378b2b8a8fd6d591dce6cfdb0` passed.
+The [19-game Fabric job](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50613037769/job/156173525446),
+[8-game Fabric job](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50613037769/job/156173525467)
+and [24-game NeoForge job](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50613037769/job/156173525458)
+produced 51 dedicated-server pass markers. All three downloaded jars
+matched the corresponding Windows builds byte for byte. Both local and
+hosted gates passed all games. Each verified the transformed death method,
+registered commands, saved state, functional assertions and clean stop.
+
+The [evidence index](smoke-tests.json) records each game, loader and JDK.
+Gradle reads the Fabric records. The independent installed NeoForge gate
+reads [profiles.json](../modules/neoforge/profiles.json) and generates a new
+report on each run. See [multiplayer results](#release-multiplayer-checks-on-2026-12-20)
+for the separate NeoForge login caveat. Use these SHA-512 values to compare
+rehearsal files only. Validate any new publish revision independently.
+
+```text
+1.20-1.21.11
+225f99dbd79e205afd44f6fe6ee45045f53edc71593b4e2f65f30e3de8a6dace9133b08d086442be7d0cfcc18d9f2fd85ba9384e59221b37b5582a20dd991238
+
+26.1-26.4.1
+c045b53d5038f09e83a9eb859bc0a2b8257a5a1b8b5920158ebd421cbbce650e1551d038e15d47e1deacae2f10e09fa24f4dc84a5ef5f4c9c5fd1fee4f918ff2
+
+neoforge-1.20.2-26.4.1
+e4f243bab2a4475f09084750fc76c016b297b2f8919124822e083b66df442f842a4691475f01917ebceba4bba229bacd27ab58f4c5582d93e88afd975285027d
+```
 
 ## Profile evidence
 

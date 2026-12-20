@@ -232,7 +232,7 @@ normalization:
 Target official-name mixin:
 
 ```java
-`Inject(method = "die", at = `At("HEAD"))
+@Inject(method = "die", at = @At("HEAD"))
 private void hcautopsy$die(DamageSource damageSource, CallbackInfo ci)
 ```
 

@@ -55,6 +55,23 @@ duplicate or unknown names are rejected. `version_type` accepts `release`
    `release-report-<attempt>`. CurseForge adds the range to Fabric filenames.
    Confirm the real upload step was skipped and no receipt exists in a rehearsal.
 
+## Verified rehearsal on 2026-12-20
+
+[Run 50613037769](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50613037769)
+used 3f4f5bf with both destinations, all three selectors and dry_run=true.
+The [release job](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50613037769/job/156177936849)
+generated six plans and skipped the publish step. No upload receipt was
+present. The public catalog IDs included Fabric 7499, NeoForge 10150 and
+Server 9639. Check the live catalog each time.
+
+Downloaded and revalidated the [files and 51 launch logs](smoke-tests.md#150-release-rehearsal)
+with the listing changes present. Local checks using the resolved IDs
+reproduced all six plans. Each store pair had identical SHA-512 and notes.
+Modrinth listed 19, 8 and 24 games in the plans. CurseForge listed 19, 7
+and 24. Verified single and mixed selections against the artifacts, plus
+offline recovery with simulated public responses. All actual upload and
+partial-failure tests were mocked. The public 1.4.2 listings remain intact.
+
 ## Authorized release only
 
 After approval, dispatch a fresh run at the current `main` SHA with the
