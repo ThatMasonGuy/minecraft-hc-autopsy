@@ -79,3 +79,19 @@ and clean stop. Declaring Mixin 0.8 removed an early loader diagnostic.
 Clean controls on 1.21.1 and 26.4.1 started without the mod and rejected
 hcautopsy status. The release workflow must repeat the full installed matrix
 against each actual release file. Candidate digests are historical only.
+
+## Verify a release file
+
+Only a profile with release set to true can produce an installable release.
+Build and test from the repository root. Use a clean release output folder.
+The jar uses the root mod_version. The test jar remains under the module build.
+
+~~~powershell
+.\gradlew.bat -p modules/neoforge build installedTestJar "-Pneo_profile=1.20.2-26.4.1" -Pneo_release=true --project-cache-dir .gradle/neo-build --no-daemon
+python -B modules/neoforge/prepare.py --profile 1.20.2-26.4.1 --jobs 2
+python -B modules/neoforge/smoke.py 1.20.2-26.4.1 --release --jobs 2
+~~~
+
+The launcher verifies the original and staged hashes on each launch,
+requires all games in release mode and exports report.json with the exact
+pins and corresponding logs under build/smoke-logs/neoforge-1.20.2-26.4.1.

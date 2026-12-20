@@ -74,27 +74,16 @@ The smoke matrix is tracked in:
 gradle/smoke-tests.json
 ```
 
-Current supported smoke status:
+## Profile evidence
 
-- `1.20-1.21.11`: all exact runtime rows `pass`; last refreshed by GitHub
-  Actions Modrinth publish run `28090111826` on 2026-06-24 with
-  `commandsExecuted=true`.
-- `26.1-26.3-snapshot-1`: all exact runtime rows `pass`; last refreshed by
-  GitHub Actions Modrinth publish run `28090111826` on 2026-06-24 with
-  `commandsExecuted=true`.
-
-Candidate verification
-
-The proposed combined 26.1-26.4.1 Fabric jar must pass all seven stable
-games plus 26.3-snapshot-1. Every exact run checks the SHA-512 of the mod
-before and after launch and records its runtime pins with the hash in
-HC_AUTOPSY_ARTIFACT. A pass also requires the expected profile and game,
-the command checks and functional assertions. The 26.4.1 runtime uses
-Loader 0.20.1, Fabric API 0.170.0+26.4.1 and Java 25.
-
-Earlier promotion
-
-- `26.3-26.4`: both exact dedicated-server runs passed with the packaged Gradle release jar, including functional assertions and clean shutdown (GitHub Actions run 48699684397, December 11, 2026).
+The supported Fabric selectors are 1.20-1.21.11 and 26.1-26.4.1. The
+[NeoForge selector](neoforge-porting.md) is neoforge-1.20.2-26.4.1.
+On 2026-12-20 the combined Fabric candidate passed all seven stable 26.x
+games and 26.3-snapshot-1. Its SHA-512 was
+29b0c808e8790b73351d5b97402d9b7bec6b2dd839c2e4f71a381c18325eb87c2d100ed16a97ba51030399e253c2d8bd0e75ce646fdb273e8ccd887ecec024e1.
+Each exact launch records its runtime pins and tested SHA-512 in
+HC_AUTOPSY_ARTIFACT. Use the actual release workflow logs for upload evidence.
+Historical records for superseded Fabric profiles do not select release files.
 
 Smoke logs should be written under:
 

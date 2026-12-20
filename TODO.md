@@ -1,5 +1,14 @@
 # HC Autopsy TODO
 
+## 1.5.0 release profiles prepared
+
+Promoted the verified Java 17 NeoForge profile and combined Fabric 26.x
+profile. Both supported Fabric jars and the NeoForge release passed builds,
+JUnit and packaged metadata checks. The three files exclude the test probes.
+Release smoke is running. Verify all 27 Fabric and 24 NeoForge rows again
+on the publication revision. Next implement the joint publisher, rehearse
+it with dry_run=true, and port the independent listing controls.
+
 ## Installed candidate matrices verified
 
 One NeoForge candidate passed 24/24 dedicated server runs. One Fabric

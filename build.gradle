@@ -912,7 +912,9 @@ def writeModrinthUploadPlan = { List<Map> plans ->
 				game_versions    : plan.gameVersions,
 				loaders          : plan.data.loaders,
 				jar              : plan.jar.absolutePath,
-				dependency_count : plan.data.dependencies.size()
+				dependency_count : plan.data.dependencies.size(),
+				data             : plan.data,
+				sha512           : MessageDigest.getInstance('SHA-512').digest(plan.jar.bytes).encodeHex().toString()
 		]
 	}
 	planFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(printablePlans))

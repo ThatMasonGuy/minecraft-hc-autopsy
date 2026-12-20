@@ -1,7 +1,7 @@
 # HC Autopsy
 
 HC Autopsy tracks Hardcore Minecraft deaths, player stats, leaderboards, and run
-history on a dedicated Fabric server. Players do not need a client install.
+history on a dedicated Fabric or NeoForge server. Players do not need a client install.
 
 It treats the first death in a world as a wipe event, captures full player stat
 snapshots, stores run metadata to disk, and builds lifetime aggregates so you
@@ -15,7 +15,9 @@ can answer questions like:
 
 - **HC Autopsy:** [Modrinth](https://modrinth.com/mod/hc-autopsy/versions) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hc-autopsy/files)
 
-Choose the Fabric file for your exact Minecraft Java Edition version. Stable `26.3` and `26.4` are supported.
+Choose by loader and exact Minecraft version. The most recent published files
+are Fabric 1.4.2. This branch prepares 1.5.0, including NeoForge and Minecraft
+26.4.1. Check the store file list for availability.
 
 ## Features
 
@@ -34,25 +36,26 @@ Choose the Fabric file for your exact Minecraft Java Edition version. Stable `26
 - Supports optional Discord webhook notifications with wipe summaries and
   category-colored post-wipe leaderboards
 
-## Supported Environment
+## Supported environment for 1.5.0
 
-- Minecraft: Stable `26.3` and `26.4` supported; see the Files/Versions pages for older builds.
-- Fabric Loader: profile-derived
-- Fabric API: required
-- Java: `25+` for Minecraft `26.x`
-- Primary install: dedicated Fabric server
-- Target environment: server-only
+| Dedicated server | Minecraft Java Edition | Extra mod |
+| --- | --- | --- |
+| Fabric | 1.20 through 1.21.11 | Fabric API |
+| Fabric | 26.1 through 26.4.1, plus 26.3 Snapshot 1 | Fabric API |
+| NeoForge | 1.20.2 through 26.4.1, stable games only | None |
 
-The default local development profile remains `1.21.11`.
+Use Java 17 through Minecraft 1.20.4, Java 21 from 1.20.5 through
+1.21.11 and Java 25 for 26.x. Some releases only have beta NeoForge
+builds. Check the [exact loader pins](modules/neoforge/profiles.json).
 
 ## Installation
 
-1. Install Fabric Loader for your Minecraft version.
-2. Install the matching Fabric API in the server `mods` folder.
-3. Place the HC Autopsy jar in the server `mods` folder.
-4. Launch the server once to generate the config file.
-5. Optionally configure a Discord webhook in the HC Autopsy app-data
-   `config.json`.
+1. Install the dedicated server with your chosen loader. On Fabric, also
+   install the matching Fabric API in the server's `mods` directory.
+2. Put just the matching HC Autopsy server jar in `mods`. Players can
+   join with vanilla clients.
+3. Start the server to create the config. Optionally set a Discord webhook
+   in the app-data `config.json`.
 
 ## How Tracking Works
 
@@ -235,6 +238,12 @@ are intentionally ignored.
 
 ## Development
 
+The default Fabric profile is 1.21.11. Use the root wrapper with Java 25 and
+JDKs 17, 21 and 25 available. The root Gradle tasks below cover Fabric.
+The [NeoForge guide](gradle/neoforge-porting.md) covers the separate
+ModDevGradle build and installed servers. Both compile src/main/java.
+
+
 Show the active Minecraft profile:
 
 ```powershell
@@ -290,6 +299,7 @@ smoke record.
 
 ## Project Structure
 
+- `modules/neoforge/` - NeoForge entrypoint, packaging and test launcher
 - `src/fabric/java/` - Fabric entrypoint and event wiring
 - `src/main/java/tempeststudios/hcautopsy/HCAutopsy.java` - shared initialization and server callbacks
 - `src/main/java/tempeststudios/hcautopsy/lifecycle/RunManager.java` - run

@@ -5,6 +5,8 @@ release notes in `gradle/release-notes/<mod_version>.md`.
 
 ## Unreleased
 
+- Prepare 1.5.0 with two Fabric jars and one NeoForge jar, per-release notes and hashes in Fabric plans.
+
 - Verify one Java 17 NeoForge jar across 24 installed servers and extend stock-client wipe checks to 26.4.1.
 
 - Add a combined 26.x Fabric candidate, exact 26.4.1 runtime and per-launch jar hash checks.

@@ -2,7 +2,7 @@
 
 This directory contains the multi-version profile metadata used by Gradle.
 The default local development profile is `1.21.11`; supported release profiles
-are `1.20-1.21.11`, `26.1-26.3-snapshot-1` and `26.3-26.4`.
+are `1.20-1.21.11` and `26.1-26.4.1`.
 
 ## Goal
 
@@ -27,15 +27,15 @@ The current `gradle.properties` model uses:
 
 ```properties
 minecraft_version_profile=1.21.11
-supported_minecraft_version_profiles=1.20-1.21.11,26.1-26.3-snapshot-1,26.3-26.4
-candidate_minecraft_version_profiles=26.1-26.4.1
+supported_minecraft_version_profiles=1.20-1.21.11,26.1-26.4.1
+candidate_minecraft_version_profiles=
 ```
 
 Only keep a profile supported while it builds, verifies metadata, passes binary
 runtime checks, and has passing launcher smoke records for every listed game
 version.
 
-The 26.1-26.4.1 candidate compiles once against 26.2. Set
+The 26.1-26.4.1 release profile compiles once against 26.2. Set
 `minecraft_dependency=exact` for the list of Fabric equality predicates
 derived from the exact store labels. The previously released 26.3-snapshot-1
 maps to 26.3-alpha.1 for Fabric only. An intervening snapshot is outside the

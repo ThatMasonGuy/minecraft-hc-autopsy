@@ -1,4 +1,49 @@
-# Minecraft Compatibility
+# Minecraft compatibility
+
+## 1.5.0 server profiles under review
+
+| Loader and selector | Compile anchor | Bytecode | Tested game targets |
+| --- | --- | --- | --- |
+| Fabric `1.20-1.21.11` | 1.20 | 17 | All 19 stable games from 1.20 through 1.21.11 |
+| Fabric `26.1-26.4.1` | 26.2 | 25 | 26.1, 26.1.1, 26.1.2, 26.2, 26.3-snapshot-1, 26.3, 26.4, 26.4.1 |
+| `neoforge-1.20.2-26.4.1` | 1.21.1 | 17 | All 24 stable games from 1.20.2 through 26.4.1 |
+
+The [Mojang manifest](https://piston-meta.mojang.com/mc/game/version_manifest_v2.json)
+listed 26.4.1 as latest stable on 2026-12-20. The default development game
+is 1.21.11. [Fabric profiles](gradle/version-profiles/README.md) record
+Loader and API pins. The pre-26 release uses intermediary names at runtime.
+The 26.x release uses official names directly. These two namespaces require
+different files. The merged 26.x jar passed all eight games with one hash,
+including the previously shipped snapshot, which Fabric calls 26.3-alpha.1.
+Earlier split profiles are historical probes.
+
+NeoForge also uses official names. One Java 17 jar with both TOML formats
+covered the whole server range. See [installed tests](gradle/neoforge-porting.md)
+and [exact pins](modules/neoforge/profiles.json). The [NeoForge catalog](https://maven.neoforged.net/releases/net/neoforged/neoforge/)
+starts at 1.20.2. No NeoForge claim for 1.20, 1.20.1 or snapshots.
+Beta pins cover 1.20.3, 1.20.5, 1.21.2, 1.21.6, 1.21.7, 1.21.9,
+26.1, 26.1.1, 26.4 and 26.4.1. Use Java 17 through 1.20.4, Java
+21 from 1.20.5 through 1.21.11 and Java 25 for 26.x.
+
+## Server contract
+
+- Only dedicated servers install the mod. Fabric requires Fabric API. NeoForge
+  needs no additional mod. Only loader callbacks and config directory lookup
+  differ. No new registries, gameplay assets, network protocol or client logic.
+- Both loaders inject the original death handler at the head of ServerPlayer.die.
+  Keep the same run lock, stat saves, world-relative vanilla stats, JSON,
+  app-data migration, permission adapters, command tree and optional webhook.
+- The [test guide](gradle/smoke-tests.md) distinguishes installed server
+  assertions on every game from two-player tests on 1.21.1 and 26.4.1.
+  Do not promote another range without repeating the packaged file checks.
+
+## Historical Fabric audit
+
+The following is the earlier single-loader record. Current profiles and
+installation requirements are above.
+
+<details>
+<summary>Earlier probes, donor plans and release history</summary>
 
 Research date: 2026-06-24
 
@@ -532,3 +577,5 @@ src/compat/<compat_group>/main/resources/
   `1.21.11`, `26.1.2`, and `26.2-pre-3` where available.
 - Local cached Fabric API jars inspected for lifecycle, networking, and command
   registration callback surfaces.
+
+</details>

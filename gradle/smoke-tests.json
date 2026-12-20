@@ -187,28 +187,52 @@
       "profile_id": "26.1-26.4.1",
       "game_versions": {
         "26.1": {
-          "status": "pending"
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Local smokeTestSelectedServers on 8835e71, 26.2 anchor",
+          "notes": "One packaged candidate passed commands, persistence, rankings, continuation and shutdown. See gradle/smoke-tests.md."
         },
         "26.1.1": {
-          "status": "pending"
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Local smokeTestSelectedServers on 8835e71, 26.2 anchor",
+          "notes": "One packaged candidate passed commands, persistence, rankings, continuation and shutdown. See gradle/smoke-tests.md."
         },
         "26.1.2": {
-          "status": "pending"
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Local smokeTestSelectedServers on 8835e71, 26.2 anchor",
+          "notes": "One packaged candidate passed commands, persistence, rankings, continuation and shutdown. See gradle/smoke-tests.md."
         },
         "26.2": {
-          "status": "pending"
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Local smokeTestSelectedServers on 8835e71, 26.2 anchor",
+          "notes": "One packaged candidate passed commands, persistence, rankings, continuation and shutdown. See gradle/smoke-tests.md."
         },
         "26.3-snapshot-1": {
-          "status": "pending"
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Local smokeTestSelectedServers on 8835e71, 26.2 anchor",
+          "notes": "One packaged candidate passed commands, persistence, rankings, continuation and shutdown. See gradle/smoke-tests.md."
         },
         "26.3": {
-          "status": "pending"
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Local smokeTestSelectedServers on 8835e71, 26.2 anchor",
+          "notes": "One packaged candidate passed commands, persistence, rankings, continuation and shutdown. See gradle/smoke-tests.md."
         },
         "26.4": {
-          "status": "pending"
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Local smokeTestSelectedServers on 8835e71, 26.2 anchor",
+          "notes": "One packaged candidate passed commands, persistence, rankings, continuation and shutdown. See gradle/smoke-tests.md."
         },
         "26.4.1": {
-          "status": "pending"
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Local smokeTestSelectedServers on 8835e71, 26.2 anchor",
+          "notes": "One packaged candidate passed commands, persistence, rankings, continuation and shutdown. See gradle/smoke-tests.md."
         }
       }
     }
