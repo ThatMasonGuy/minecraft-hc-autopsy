@@ -6,7 +6,6 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
@@ -61,8 +60,7 @@ public class CommandRegistry {
         this.wipeLeaderboardBuilder = new WipeLeaderboardBuilder();
     }
 
-    public void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext registryAccess,
-                         Commands.CommandSelection environment) {
+    public void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 Commands.literal("hcautopsy")
                         .executes(this::statusCommand)

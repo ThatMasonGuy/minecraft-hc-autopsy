@@ -24,7 +24,7 @@ gate.
 
 Each automated dedicated-server smoke launch should:
 
-- install the packaged release jar
+- install the packaged release jar and the separate observer built by fabricProbeJar
 - launch the exact dedicated Minecraft server runtime
 - use an isolated smoke run directory with accepted EULA and low-cost
   `server.properties`
@@ -129,3 +129,14 @@ resume after restart. Discord is unconfigured.
 
 On 2026-12-20 the 7c6dd7b Fabric 1.4.2 jar passed on Java 21. Its SHA-256 was
 41c44cfb931278a1346d5a2558b6670f139ca92e2ec0171746c485137859e601.
+
+The shared assertions live under src/smoke/java. FabricProbe observes the
+real command dispatcher and checks the server after 20 ticks. The isolated
+Loom launch uses official development names for the observer. Only the
+mod in build/release belongs in a server install or store upload. The
+stock-client test runs without any probe and covers the production mapping.
+If the client asset index changed, refresh it before rerunning the stock test.
+
+~~~powershell
+.\gradlew.bat :smokelaunch:downloadAssets "-Pminecraft_version_profile=1.21.1" --no-daemon
+~~~

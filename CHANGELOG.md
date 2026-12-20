@@ -5,6 +5,8 @@ release notes in `gradle/release-notes/<mod_version>.md`.
 
 ## Unreleased
 
+- Isolate Fabric callbacks and move smoke fixtures out of the server mod jar.
+
 - Add a stock-client Hardcore wipe and restart regression test against the packaged Fabric server.
 
 - Replace redundant version and download footers in Modrinth descriptions with a GitHub issue link for missing versions and feature requests.

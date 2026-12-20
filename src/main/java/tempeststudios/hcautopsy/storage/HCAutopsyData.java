@@ -1,6 +1,5 @@
 package tempeststudios.hcautopsy.storage;
 
-import net.fabricmc.loader.api.FabricLoader;
 import tempeststudios.hcautopsy.HCAutopsy;
 
 import java.io.IOException;
@@ -40,12 +39,8 @@ public final class HCAutopsyData {
         );
     }
 
-    public static Path legacyConfigDir() {
-        return FabricLoader.getInstance().getConfigDir().resolve(MOD_LINUX_FOLDER);
-    }
-
-    public static void migrateLegacyConfigDataIfNeeded() {
-        Path legacyDir = legacyConfigDir();
+    public static void migrateLegacyConfigDataIfNeeded(Path configDir) {
+        Path legacyDir = configDir.resolve(MOD_LINUX_FOLDER);
         Path dataDir = dataDir();
         if (samePath(legacyDir, dataDir) || !hasTrackedData(legacyDir)) {
             return;

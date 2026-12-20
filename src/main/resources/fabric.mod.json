@@ -16,7 +16,7 @@
 	"environment": "server",
 	"entrypoints": {
 		"main": [
-			"tempeststudios.hcautopsy.HCAutopsy"
+			"tempeststudios.hcautopsy.HCAutopsyFabric"
 		]
 	},
 	"mixins": [

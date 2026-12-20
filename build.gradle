@@ -83,12 +83,24 @@ loom {
 sourceSets {
 	main {
 		java {
+			srcDir "src/fabric/java"
 			srcDir "src/compat/${compat_group}/main/java"
 		}
 		resources {
 			srcDir "src/compat/${compat_group}/main/resources"
 		}
 	}
+	fabricSmoke {
+		java.srcDir 'src/smoke/java'
+		compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+	}
+}
+
+// The isolated Loom server uses official development names for this observer.
+tasks.register('fabricProbeJar', Jar) {
+	from sourceSets.fabricSmoke.output
+	destinationDirectory = layout.buildDirectory.dir("probes/$minecraft_version_profile_id")
+	archiveFileName = 'hc-autopsy-probe.jar'
 }
 
 dependencies {
@@ -341,6 +353,11 @@ tasks.register('verifyReleaseMetadata') {
 		if (fabricMetadata.environment != 'server') {
 			throw new GradleException("${releaseJar.name} declares environment ${fabricMetadata.environment}, expected server.")
 		}
+		if (fabricMetadata.entrypoints != [main: ['tempeststudios.hcautopsy.HCAutopsyFabric']] ||
+				!entries.contains('tempeststudios/hcautopsy/HCAutopsyFabric.class') ||
+				entries.any { it.contains('/smoke/') || it.contains('SmokeTest') }) {
+			throw new GradleException("Expected only the Fabric server entrypoint and no smoke fixtures.")
+		}
 		if ((fabricMetadata.entrypoints ?: [:]).containsKey('client')) {
 			throw new GradleException("${releaseJar.name} declares a client entrypoint, but HC Autopsy is server-only.")
 		}
@@ -388,6 +405,7 @@ tasks.register('verifyReleaseMetadata') {
 }
 
 tasks.register('buildRelease') {
+	dependsOn tasks.named('fabricProbeJar')
 	group = 'build'
 	description = 'Builds, collects, and verifies the active Minecraft version profile release jar.'
 	dependsOn tasks.named('build')
@@ -611,7 +629,9 @@ def registerSmokeTasks = { List<String> profiles, String taskPrefix, String buil
 
 						def modList = modListFile.get().asFile
 						modList.parentFile.mkdirs()
-						modList.text = releaseJar.absolutePath + System.lineSeparator()
+						def probe = new File(rootDir, "build/probes/$profileId/hc-autopsy-probe.jar")
+						if (!probe.isFile()) throw new GradleException("Missing smoke probe: $probe")
+						modList.text = [releaseJar, probe].collect { it.absolutePath + System.lineSeparator() }.join('')
 					}
 
 					doLast {

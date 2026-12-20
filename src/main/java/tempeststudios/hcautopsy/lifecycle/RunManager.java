@@ -244,7 +244,7 @@ public class RunManager {
         saveFuture.get(Math.max(STAT_SAVE_TIMEOUT_MS, statSaveDelayMs * 4L), TimeUnit.MILLISECONDS);
     }
 
-    private void broadcastWipeSummary(RunMetadata wipedRun, Map<UUID, String> snapshots, String aggregated) {
+    public void broadcastWipeSummary(RunMetadata wipedRun, Map<UUID, String> snapshots, String aggregated) {
         WipeLeaderboardReport leaderboard = wipeLeaderboardBuilder.build(snapshots, this::playerDisplayName);
         broadcastWipeSummary(wipedRun, snapshots, aggregated, leaderboard);
     }
@@ -326,40 +326,6 @@ public class RunManager {
             lines.add(line);
         }
         return lines;
-    }
-
-    public void broadcastSmokeTestWipeSummary() {
-        UUID smokePlayer = UUID.nameUUIDFromBytes("hc-autopsy-smoke-player".getBytes(java.nio.charset.StandardCharsets.UTF_8));
-        persistence.rememberPlayer(smokePlayer, "SmokeTester");
-
-        RunMetadata smokeRun = new RunMetadata("smoke__wipe-summary", statService.getWorldName());
-        smokeRun.markWiped(WipeCause.create(
-                smokePlayer,
-                "SmokeTester",
-                "SmokeTester hit the ground too hard",
-                "fall",
-                null,
-                null
-        ));
-
-        Map<UUID, String> snapshots = Map.of(smokePlayer, """
-                {
-                  "stats": {
-                    "minecraft:custom": {
-                      "minecraft:play_time": 2400,
-                      "minecraft:damage_taken": 45,
-                      "minecraft:damage_dealt": 120,
-                      "minecraft:deaths": 1
-                    },
-                    "minecraft:mined": {
-                      "minecraft:stone": 16,
-                      "minecraft:diamond_ore": 1,
-                      "minecraft:deepslate_diamond_ore": 2
-                    }
-                  }
-                }
-                """);
-        broadcastWipeSummary(smokeRun, snapshots, aggregationEngine.aggregate(snapshots.values()));
     }
 
     /**

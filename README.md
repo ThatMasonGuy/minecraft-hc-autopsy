@@ -290,8 +290,8 @@ smoke record.
 
 ## Project Structure
 
-- `src/main/java/tempeststudios/hcautopsy/HCAutopsy.java` - mod entrypoint and
-  event wiring
+- `src/fabric/java/` - Fabric entrypoint and event wiring
+- `src/main/java/tempeststudios/hcautopsy/HCAutopsy.java` - shared initialization and server callbacks
 - `src/main/java/tempeststudios/hcautopsy/lifecycle/RunManager.java` - run
   lifecycle and wipe orchestration
 - `src/main/java/tempeststudios/hcautopsy/mixin/ServerPlayerMixin.java` -

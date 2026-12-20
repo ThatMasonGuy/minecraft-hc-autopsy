@@ -1,5 +1,15 @@
 # HC Autopsy TODO
 
+## Shared server logic and separate probes
+
+Fabric initialization, command, start, stop and join listeners now live
+under src/fabric. Both loaders can pass their config directory into the
+same guarded migration. No networking, client code or on-disk changes.
+Shared smoke assertions now run from a separate observer, with packaging
+checks to exclude fixtures. All three Fabric release builds, matrix,
+JUnit, selected 1.21.1 smoke and repeat stock wipe/restart passed. Next prove the 1.21.1 NeoForge
+candidate against the same stock-client scenario.
+
 ## 2026-12-20 - Fabric baseline
 
 Started codex/hc-autopsy-multiloader at 7c6dd7b after a clean 12-commit
