@@ -5,6 +5,8 @@ release notes in `gradle/release-notes/<mod_version>.md`.
 
 ## Unreleased
 
+- Recorded the absent CurseForge 26.3-snapshot-1 label. Kept the server test and Modrinth label while requiring every stable game on both stores.
+
 - Added server-only Modrinth and CurseForge release planning, validation and recovery with mock upload tests. Kept the original Fabric-only Gradle path.
 
 - Prepare 1.5.0 with two Fabric jars and one NeoForge jar, per-release notes and hashes in Fabric plans.

@@ -1,5 +1,16 @@
 # HC Autopsy TODO
 
+## CurseForge catalog exception (2026-12-20)
+
+The [first catalog check](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50612951262)
+found no CurseForge ID for `26.3-snapshot-1`. Only that historical snapshot
+may be absent from the Fabric file's CurseForge labels. Keep it in the
+Modrinth plan and server gate. Never substitute a nearby version. If the
+exact ID becomes available, the publisher will include it automatically.
+
+26 offline tests passed, including missing stable and ambiguous labels.
+Repeat the full both-store dry run on this revision.
+
 ## Joint publisher rehearsal (2026-12-20)
 
 Prepared a default-dry manual workflow with three independent server workers,

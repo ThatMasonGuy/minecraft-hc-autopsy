@@ -95,14 +95,20 @@ def curseforge_ids(catalog, versions, loaders=("fabric",)):
             raise ValueError(f"Ambiguous CurseForge label {name}")
         found[name] = int(item["id"])
     missing = labels - found.keys()
-    if missing:
+    # The historical Fabric snapshot has no matching upload label (run 50612951262).
+    if missing == {"26.3-snapshot-1"} and "fabric" in loaders and "26.3" in found:
+        print("CurseForge has no 26.3-snapshot-1 label. Retaining it in Fabric tests and on Modrinth.")
+    elif missing:
         raise ValueError(f"Missing CurseForge labels {sorted(missing)}")
     return found
 
 
 def curseforge_metadata(data, ids, fabric_api_id, profile):
     [loader] = data["loaders"]
-    labels = [*data["game_versions"], LOADERS[loader], "Server"]
+    games = data["game_versions"]
+    if loader == "fabric" and "26.3" in games and "26.3-snapshot-1" not in ids:
+        games = [game for game in games if game != "26.3-snapshot-1"]
+    labels = [*games, LOADERS[loader], "Server"]
     display = profile if loader == "fabric" else f"NeoForge {profile.removeprefix('neoforge-')}"
     metadata = {
         "displayName": f"HC Autopsy {data['version_number'].split('+')[0]} ({display})",

@@ -17,6 +17,12 @@ different files. The merged 26.x jar passed all eight games with one hash,
 including the previously shipped snapshot, which Fabric calls 26.3-alpha.1.
 Earlier split profiles are historical probes.
 
+The [first catalog check](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50612951262)
+found no CurseForge ID for `26.3-snapshot-1`. Only that historical snapshot
+may be absent from the Fabric file's CurseForge labels. Keep it in the
+Modrinth plan and server gate. Never substitute a nearby version. If the
+exact ID becomes available, the publisher will include it automatically.
+
 NeoForge also uses official names. One Java 17 jar with both TOML formats
 covered the whole server range. See [installed tests](gradle/neoforge-porting.md)
 and [exact pins](modules/neoforge/profiles.json). The [NeoForge catalog](https://maven.neoforged.net/releases/net/neoforged/neoforge/)

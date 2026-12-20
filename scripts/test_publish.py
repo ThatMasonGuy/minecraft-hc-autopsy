@@ -233,3 +233,17 @@ class PublishingTest(unittest.TestCase):
             self.assertEqual(Path("release-report/uploaded.txt").read_text().splitlines(),
                              [f"Published modrinth {self.pid} ID ok"])
         self.assertEqual(request.call_count, 3)
+
+    def test_only_historical_snapshot_may_lack_a_curseforge_label(self):
+        catalog = [dict(id=n, name=name, gameVersionTypeID=83806)
+                   for name, n in self.ids.items() if name != "26.3-snapshot-1"]
+        with contextlib.redirect_stdout(io.StringIO()):
+            ids = publish.curseforge_ids(catalog, self.games)
+        meta = publish.curseforge_metadata(self.data, ids, "306612", self.pid)
+        self.assertEqual(set(meta["gameVersions"]), set(ids.values()))
+        self.assertEqual(len(meta["gameVersions"]), 7 + 2)
+        self.assertIn("26.3-snapshot-1", self.data["game_versions"])
+        with self.assertRaisesRegex(ValueError, "Missing"):
+            publish.curseforge_ids(catalog[1:], self.games)
+        with self.assertRaisesRegex(ValueError, "Ambiguous"):
+            publish.curseforge_ids(catalog + catalog[:1], self.games)

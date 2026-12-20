@@ -29,6 +29,12 @@ rehearsal. Set `release_profiles` to a comma-separated selection if needed.
 | `26.1-26.4.1` | `+mc26.1-26.4.1` | 7 stable Fabric plus 26.3-snapshot-1 |
 | `neoforge-1.20.2-26.4.1` | `+neoforge-mc1.20.2-26.4.1` | 24 stable NeoForge |
 
+The [first catalog check](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50612951262)
+found no CurseForge ID for `26.3-snapshot-1`. Only that historical snapshot
+may be absent from the Fabric file's CurseForge labels. Keep it in the
+Modrinth plan and server gate. Never substitute a nearby version. If the
+exact ID becomes available, the publisher will include it automatically.
+
 The legacy `release_profile` input always selects one supported Fabric profile
 for Modrinth only. Leave it blank when using the new inputs. Candidates and
 duplicate or unknown names are rejected. `version_type` accepts `release`
