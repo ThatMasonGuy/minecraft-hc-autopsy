@@ -1,7 +1,7 @@
 # Minecraft Version Profiles
 
 This directory contains the multi-version profile metadata used by Gradle.
-The default local development profile is `1.21.11`; supported release profiles
+The default Fabric development profile is `1.21.11`. Supported Fabric release profiles
 are `1.20-1.21.11` and `26.1-26.4.1`.
 
 ## Goal
@@ -39,20 +39,30 @@ The 26.1-26.4.1 release profile compiles once against 26.2. Set
 `minecraft_dependency=exact` for the list of Fabric equality predicates
 derived from the exact store labels. The previously released 26.3-snapshot-1
 maps to 26.3-alpha.1 for Fabric only. An intervening snapshot is outside the
-list. Require fresh smoke evidence for the combined file before promotion.
+list. Preserve the exact test label even though CurseForge currently lacks it.
+See [the catalog exception](../modrinth-publishing.md#rehearsal).
 See the [NeoForge guide](../neoforge-porting.md) for its independent build.
 
-## Profile Fields
+## NeoForge profiles
+
+The independent [profile JSON](../../modules/neoforge/profiles.json) maps a
+range to a compile `anchor`, Java bytecode level, `release` flag and ordered
+game-to-loader `runtimes`. Only `release: true` is selectable in the shared
+publisher. The selector is `neoforge-` followed by that range. A game needs
+its own tested runtime entry even when the jar and loader line stay the same.
+The root Fabric profile lists never select NeoForge files.
+
+## Fabric profile fields
 
 ```properties
 profile_id=1.20-1.21.11
-minecraft_version=<proven_compile_anchor>
+minecraft_version=1.20
 minecraft_dependency=>=1.20 <=1.21.11
 modrinth_game_versions=1.20,1.20.1,1.20.2,1.20.3,1.20.4,1.20.5,1.20.6,1.21,1.21.1,1.21.2,1.21.3,1.21.4,1.21.5,1.21.6,1.21.7,1.21.8,1.21.9,1.21.10,1.21.11
 compat_group=1.20-1.21.11
 loader_version=0.18.4
 loom_version=1.14-SNAPSHOT
-fabric_api_version=<matching Fabric API version>
+fabric_api_version=0.83.0+1.20
 java_version=17
 unobfuscated_minecraft=false
 ```
@@ -67,9 +77,9 @@ unobfuscated_minecraft=false
 - `java_version` selects the Java compile release and generated Mixin
   compatibility level.
 - `unobfuscated_minecraft=true` is expected only for Minecraft `26.x` profiles
-  if this repo follows the donor non-remap build lane.
+  that use the non-remapping Loom plugin.
 
-## Current Commands
+## Fabric commands
 
 Show the active profile:
 
@@ -103,7 +113,7 @@ Build every supported profile:
 
 `buildValidationVersions` also exists and currently builds the supported
 profiles plus any configured candidate profiles. Passing that task is still a
-compile/package gate, not a runtime promotion signal.
+compile and package check. Promotion also requires launcher evidence.
 
 Run the dedicated server gates with
 

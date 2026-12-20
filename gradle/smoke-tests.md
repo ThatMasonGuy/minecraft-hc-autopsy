@@ -16,7 +16,7 @@ launched on every exact Minecraft version listed by that profile.
   testing.
 - `fail`: this Minecraft version has been tested and currently fails.
 
-Only profiles listed in `supported_minecraft_version_profiles` are publishable.
+For Fabric, only profiles listed in `supported_minecraft_version_profiles` are publishable.
 Profiles listed in `candidate_minecraft_version_profiles` must stay unpublished
 until every exact runtime they claim has passing smoke evidence.
 
@@ -27,8 +27,8 @@ gate.
 
 Each automated dedicated-server smoke launch should:
 
-- install the packaged release jar and the separate observer built by fabricProbeJar
-- require deathMixin=true for the transformed ServerPlayer class
+- install the packaged release jar and the separate observer built by `fabricProbeJar` or `installedTestJar`
+- require `deathMixin=true` for the transformed ServerPlayer class
 - launch the exact dedicated Minecraft server runtime
 - use an isolated smoke run directory with accepted EULA and low-cost
   `server.properties`
@@ -52,8 +52,9 @@ Each automated dedicated-server smoke launch should:
 ## Install Sets
 
 - `hc-autopsy-server-only`: jar installed on a dedicated Fabric server
+- `neoforge-server-only` uses an installed NeoForge server with no Fabric API
 
-## Commands
+## Fabric commands
 
 ```powershell
 .\gradlew.bat verifySmokeTestMatrix
@@ -68,11 +69,17 @@ Each automated dedicated-server smoke launch should:
 
 Dedicated-server smoke should not require `xvfb`.
 
-The smoke matrix is tracked in:
+The Fabric evidence index is tracked in
 
 ```text
 gradle/smoke-tests.json
 ```
+
+For NeoForge, run the separate [installed release commands](neoforge-porting.md#verify-a-release-file).
+Every release pin must pass. The launcher saves `<game>-server.log` and one
+`report.json` with the mod hash, probe hash and per-game results. The joint
+[publishing workflow](modrinth-publishing.md) reads both formats, verifies
+the packaged metadata and checks the file hashes before producing store plans.
 
 ## Profile evidence
 

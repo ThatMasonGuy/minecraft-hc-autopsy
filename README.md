@@ -241,64 +241,44 @@ are intentionally ignored.
 The default Fabric profile is 1.21.11. Use the root wrapper with Java 25 and
 JDKs 17, 21 and 25 available. The root Gradle tasks below cover Fabric.
 The [NeoForge guide](gradle/neoforge-porting.md) covers the separate
-ModDevGradle build and installed servers. Both compile src/main/java.
+ModDevGradle build and installed servers. Both compile `src/main/java`. Test
+observers are separate jars. Only the file for the selected loader and
+game under `build/release/<profile_id>/` belongs on the server.
 
+Run the fast build and offline checks used on pushes and PRs with Python 3.11+.
 
-Show the active Minecraft profile:
+```powershell
+python -B -m unittest discover -s scripts
+.\gradlew.bat buildAllVersions verifySmokeTestMatrix --no-daemon --console=plain
+.\gradlew.bat -p modules/neoforge build installedTestJar -Pneo_release=true "-Pneo_profile=1.20.2-26.4.1" --project-cache-dir .gradle/neo-build --no-daemon --console=plain
+```
+
+For a single Fabric version, inspect the active profile, build it and run a
+focused dedicated-server test. The final command below runs every supported
+Fabric server and creates the local Modrinth plan.
 
 ```powershell
 .\gradlew.bat printVersionProfile --no-daemon --console=plain
-```
-
-Build the default profile with Gradle:
-
-```powershell
-.\gradlew.bat build --no-daemon --console=plain
-```
-
-Build and collect the active profile release jar:
-
-```powershell
 .\gradlew.bat buildRelease --no-daemon --console=plain
-```
-
-Run the supported dedicated-server smoke gate:
-
-```powershell
-.\gradlew.bat smokeTestSupportedServers --no-daemon --console=plain
-```
-
-Run a selected smoke launch:
-
-```powershell
 .\gradlew.bat smokeTestSelectedServers "-Phcautopsy_smoke_profiles=1.20-1.21.11" "-Phcautopsy_smoke_game_versions=1.21.11" --no-daemon --console=plain
-```
-
-Dry-run the supported-profile Modrinth upload plan without publishing:
-
-```powershell
 .\gradlew.bat publishModrinthDryRun --no-daemon --console=plain
 ```
 
-The current normal jar is written under:
+The [manual release workflow](gradle/modrinth-publishing.md) runs both
+loaders on every exact server, checks the tested files and prepares Modrinth
+and CurseForge plans. Its default mode is a dry run. Candidate profiles and
+test fixtures stay out of uploads. The [listing commands](gradle/modrinth-project-pages.md)
+compare public copy separately and default to read-only.
 
-```text
-build/libs/
+```powershell
+python -B scripts/sync_modrinth_page.py
+python -B scripts/sync_curseforge_page.py
 ```
-
-Profile release jars are collected under:
-
-```text
-build/release/<profile_id>/
-```
-
-The multi-version pipeline builds, smoke-tests, and dry-runs Modrinth upload
-plans for the supported profiles. Candidate profiles should stay unpublished
-until every exact claimed Minecraft runtime has a passing dedicated-server
-smoke record.
 
 ## Project Structure
 
+- `scripts/` - stock client tests, publishing and listing commands
+- `src/smoke/java/` - shared server assertions for the two test observers
 - `modules/neoforge/` - NeoForge entrypoint, packaging and test launcher
 - `src/fabric/java/` - Fabric entrypoint and event wiring
 - `src/main/java/tempeststudios/hcautopsy/HCAutopsy.java` - shared initialization and server callbacks
@@ -326,8 +306,8 @@ smoke record.
 - `gradle/version-profiles/README.md` - profile metadata model
 - `gradle/smoke-tests.md` - launcher smoke-test gate
 - `gradle/modrinth-publishing.md` - guarded publishing rules
-- `gradle/modrinth-project-pages.md` - source copy for the Modrinth summary and
-  description page
+- `gradle/modrinth-project-pages.md` - public copy and sync guide for both stores
+- `gradle/neoforge-porting.md` - installed server tests and the shared NeoForge jar
 
 ## License
 

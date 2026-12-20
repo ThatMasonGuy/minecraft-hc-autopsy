@@ -5,6 +5,8 @@ release notes in `gradle/release-notes/<mod_version>.md`.
 
 ## Unreleased
 
+- Updated the repository workflow and operating guides for shared gameplay, separate loader builds, controlled publishing and independent listing checks.
+
 - Added independent CLI checks and a guarded manual workflow for the two project pages, preserving both public fields and testing updates against mocks.
 
 - Recorded the absent CurseForge 26.3-snapshot-1 label. Kept the server test and Modrinth label while requiring every stable game on both stores.

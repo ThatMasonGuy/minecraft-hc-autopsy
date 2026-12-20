@@ -1,5 +1,15 @@
 # HC Autopsy TODO
 
+## Operating guides refreshed (2026-12-20)
+
+Updated AGENTS, README, the profile guide, testing and the compatibility
+playbook for the shared server implementation, installed NeoForge jobs,
+three release files, two stores and separate public checks. Historical
+Fabric plans are retained below. Fast hosted builds passed. Dry run
+50613037769 passed its catalog and 26.x worker. The downloaded 26.x jar
+matches the local bytes. Complete the other workers, verify final plans
+and log all evidence before opening a draft PR.
+
 ## Separate public listing checks (2026-12-20)
 
 Preserved the original fields from 7c6dd7b exactly, including the current
@@ -90,6 +100,14 @@ CLI listing checks. Public IDs are 4eBkeUAl and 1866986, both hc-autopsy.
 Keep the original public wording. No merge, publication or listing edits.
 
 ## Earlier Fabric milestones
+
+<details>
+<summary>Historical Fabric checkpoints and original migration plan</summary>
+
+The rest of this section records earlier releases and experiments. Use
+the current handoff above and [compatibility](COMPATIBILITY.md) for the
+supported profiles, open work and server requirements.
+
 
 Modrinth listing copy: use the page’s existing compatibility list and Versions tab instead of duplicating them. The description links to GitHub for version requests and feature suggestions.
 
@@ -671,3 +689,5 @@ Current release record:
 - GitHub Release:
   `https://github.com/ThatMasonGuy/minecraft-hc-autopsy/releases/tag/v1.3.0`
 - Modrinth versions: `EY25dRsh` and `ouw0TJqM`.
+
+</details>
