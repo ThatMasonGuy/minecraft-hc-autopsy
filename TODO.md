@@ -6,15 +6,18 @@ Branch `codex/hc-autopsy-multiloader` started at `7c6dd7b`. This is an
 unreleased minor version for NeoForge support. Published files remain
 Fabric 1.4.2. No merge, live metadata edit, upload, tag or release.
 
-- The active profiles cover stable Minecraft releases only. Both Fabric jars
-  declare exact game lists (19 and 7). NeoForge retains all 24 stable games,
-  including 10 that use beta loader pins. The published 1.4.2 files and
-  historical records are unchanged.
-- Removed the snapshot and pre-release profiles, Fabric's snapshot alias
-  and the CurseForge label exception. Both stores now require the same IDs.
-  Both builds, the matrix check and 53 offline tests passed. Next verify
-  50 dedicated launches and the six store plans. The 51-launch dry run at
-  `3f4f5bf` and its hashes predate these Fabric metadata changes.
+- [Draft PR #8](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/pull/8)
+  now targets stable Minecraft releases only. Fabric supports 19 games
+  on the remapped jar and 7 on the 26.x jar. NeoForge covers 24 stable
+  games, including 10 with beta loader pins. Keep the same exact game
+  list on both stores. No snapshot exception remains.
+- [Dry run 50617809698](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50617809698)
+  at `f1f49cc` passed 50 launches. All 50 also passed locally. Downloaded
+  jars and six plans matched local output. GitHub skipped publishing.
+  [Verification details](gradle/smoke-tests.md#150-release-rehearsal)
+  include the active hashes and rejection of 231 non-release game IDs.
+  Both rebuilt Fabric jars passed the two-player wipe and restart checks.
+  The NeoForge jar stayed byte-identical. All 53 offline tests passed.
 - Keep the [NeoForge login caveat](COMPATIBILITY.md#known-neoforge-login-issue).
   All four previous multiplayer scenarios completed. The second vanilla player
   also disconnected during configuration on an empty 26.4.1.3-beta server.

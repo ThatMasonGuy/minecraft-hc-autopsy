@@ -5,6 +5,11 @@ release notes in `gradle/release-notes/<mod_version>.md`.
 
 ## Unreleased
 
+- Verified the stable-only matrix at f1f49cc in run 50617809698. All 50 server
+  launches passed, the six dry-run plans matched locally, and the loader
+  predicates excluded 231 non-release Minecraft IDs. Repeated both Fabric
+  stock-client checks. The NeoForge file remained byte-identical.
+
 - Limited 1.5.0 to stable Minecraft releases. Derived both Fabric jars' exact
   predicates from their game lists, retired snapshot and pre-release profiles,
   removed the CurseForge exception and added rejection tests. Kept NeoForge

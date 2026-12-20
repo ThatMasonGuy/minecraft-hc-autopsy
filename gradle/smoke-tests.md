@@ -83,21 +83,15 @@ the packaged metadata and checks the file hashes before producing store plans.
 
 ## 1.5.0 release rehearsal
 
-The stable-only matrix covers 19 and 7 Fabric games plus 24 NeoForge games.
-Only stable Minecraft game IDs are allowed. The previous 51-launch rehearsal
-below is historical and its Fabric hashes are superseded.
-
-### Earlier rehearsal including a snapshot
-
-The [both-store dry run](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50613037769)
-on 2026-12-20 at `3f4f5bf7c0a00e7378b2b8a8fd6d591dce6cfdb0` passed.
-The [19-game Fabric job](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50613037769/job/156173525446),
-[8-game Fabric job](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50613037769/job/156173525467)
-and [24-game NeoForge job](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50613037769/job/156173525458)
-produced 51 dedicated-server pass markers. All three downloaded jars
-matched the corresponding Windows builds byte for byte. Both local and
-hosted gates passed all games. Each verified the transformed death method,
-registered commands, saved state, functional assertions and clean stop.
+The [stable Minecraft dry run](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50617809698)
+passed on 2026-12-20 at [`f1f49cc`](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/commit/f1f49ccdfb2583bac47550a46d9c07c5a5a1d891).
+The [19-game Fabric job](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50617809698/job/156188486594),
+[7-game Fabric job](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50617809698/job/156188486633)
+and [24-game NeoForge job](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50617809698/job/156188486574)
+produced 50 dedicated-server pass markers. The same 50 launches passed
+locally. All three jars matched between Windows and GitHub Actions,
+including the push and draft PR builds. Each server verified the injected
+death method, commands, saved state, functional assertions and clean stop.
 
 The [evidence index](smoke-tests.json) records each game, loader and JDK.
 Gradle reads the Fabric records. The independent installed NeoForge gate
@@ -108,22 +102,41 @@ rehearsal files only. Validate any new publish revision independently.
 
 ```text
 1.20-1.21.11
-225f99dbd79e205afd44f6fe6ee45045f53edc71593b4e2f65f30e3de8a6dace9133b08d086442be7d0cfcc18d9f2fd85ba9384e59221b37b5582a20dd991238
+708605d3a98042d34c154076dad1f28a8d526e60a0c2eb4c115dda43bb2263f5aab319b2aab64e3ac7ffd2d9c8012df64d5ad06d9b65e24aeb869af7ad0d06a4
 
 26.1-26.4.1
-c045b53d5038f09e83a9eb859bc0a2b8257a5a1b8b5920158ebd421cbbce650e1551d038e15d47e1deacae2f10e09fa24f4dc84a5ef5f4c9c5fd1fee4f918ff2
+d435b04690cf46a45db2dab65e65b818106ac5523bbe85556a7815ae32f67fd3eac47050f5299c14c7860b92a8bb24cf42a82387787567407689d6b84fbc21b9
 
 neoforge-1.20.2-26.4.1
 e4f243bab2a4475f09084750fc76c016b297b2f8919124822e083b66df442f842a4691475f01917ebceba4bba229bacd27ab58f4c5582d93e88afd975285027d
 ```
 
+## Checking stable-only game metadata
+
+The [Mojang manifest](https://piston-meta.mojang.com/mc/game/version_manifest_v2.json)
+listed 26 releases and 231 non-release IDs after 1.19.4
+through 26.4.1 on 2026-12-20. Only `type=release` qualified. These are metadata checks,
+separate from the 50 server launches.
+
+- Read `depends.minecraft` from each built Fabric jar. Use Fabric Loader's
+  `McVersionLookup.getRelease` and `normalizeVersion` for each manifest ID,
+  then check whether any packaged `VersionPredicate` accepts it. Loader
+  0.18.4 accepted all 19 stable 1.x releases and rejected 161 other IDs.
+  Loaders 0.19.3 and 0.20.1 each accepted the seven stable 26.x games and
+  rejected the other 70, including `26.3-snapshot-1` and `26.2-pre-3`.
+- Read the two Minecraft dependency ranges from the NeoForge jar.
+  Check the same manifest IDs using Maven `VersionRange.containsVersion`
+  with `DefaultArtifactVersion` from the installed servers. The rules in
+  `mods.toml` accepted 1.20.2 through 1.20.4. The rules in
+  `neoforge.mods.toml` accepted the remaining 21 stable games.
+  Neither accepted any non-release game.
+- Compared with [the earlier rehearsal](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50613037769),
+  the only changed jar entries were the Fabric Minecraft predicates.
+  NeoForge's file was byte-identical. The prior 51-launch matrix included
+  a snapshot and is superseded.
+
 ## Profile evidence
 
-The supported Fabric selectors are 1.20-1.21.11 and 26.1-26.4.1. The
-[NeoForge selector](neoforge-porting.md) is neoforge-1.20.2-26.4.1.
-On 2026-12-20 the combined Fabric candidate passed all seven stable 26.x
-games and 26.3-snapshot-1. Its SHA-512 was
-29b0c808e8790b73351d5b97402d9b7bec6b2dd839c2e4f71a381c18325eb87c2d100ed16a97ba51030399e253c2d8bd0e75ce646fdb273e8ccd887ecec024e1.
 Each exact launch records its runtime pins and tested SHA-512 in
 HC_AUTOPSY_ARTIFACT. Use the actual release workflow logs for upload evidence.
 Historical records for superseded Fabric profiles do not select release files.
@@ -247,11 +260,14 @@ second start against the same data. The passing runs checked two snapshots,
 one counted death, no change on a second death, the summary and both
 leaderboards in each client log, lifetime rollback and the original run ID.
 
+The Fabric rows use the new stable-only files. The NeoForge rows cover
+the unchanged jar from the original rehearsal.
+
 | Game | Server pin | Complete runs / attempts | Passing run ID |
 | --- | --- | --- | --- |
-| 1.21.1 | Fabric 0.18.4, API 0.116.12+1.21.1 | 1/1 | `world__20261220-202734` |
+| 1.21.1 | Fabric 0.18.4, API 0.116.12+1.21.1 | 1/1 | `world__20261220-211545` |
 | 1.21.1 | NeoForge 21.1.268 | 1/1 | `world__20261220-202849` |
-| 26.4.1 | Fabric 0.20.1, API 0.170.0+26.4.1 | 1/1 | `world__20261220-203005` |
+| 26.4.1 | Fabric 0.20.1, API 0.170.0+26.4.1 | 1/1 | `world__20261220-211705` |
 | 26.4.1 | NeoForge 26.4.1.3-beta | 1/4 | `world__20261220-203706` |
 
 **26.4.1 beta caveat.** The first three release attempts logged a duplicate
