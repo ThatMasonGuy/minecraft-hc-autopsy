@@ -13,9 +13,6 @@ import tomllib
 import zipfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from modules.neoforge.smoke import valid_log
-
 LOADERS = {"fabric": "Fabric", "neoforge": "NeoForge"}
 
 
@@ -199,6 +196,12 @@ def verify_fabric(version, profile, jar, folder):
 
 def neoforge_plan(config, profile, folder, channel, status):
     """Check the release build on the worker and again from the downloaded artifact."""
+    # Page checks import the public request helper independently of the game matrix.
+    root = str(Path(__file__).resolve().parents[1])
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from modules.neoforge.smoke import valid_log
+
     pid, label = profile["profile_id"], profile["range"]
     version = config["mod_version"]
     filename = f"{config['archives_base_name']}-neoforge-mc{label}-{version}.jar"

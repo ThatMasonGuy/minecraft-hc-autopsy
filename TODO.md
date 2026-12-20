@@ -1,5 +1,16 @@
 # HC Autopsy TODO
 
+## Separate public listing checks (2026-12-20)
+
+Preserved the original fields from 7c6dd7b exactly, including the current
+Fabric-only wording. Both read-only CLIs matched (Modrinth and CFWidget).
+49 Python tests passed, including mocked writes and failures. actionlint,
+parsed dispatch settings, scoped credentials and six offline main guard cases
+passed. The listing workflow is new. After a separately approved merge, follow
+[the listing guide](gradle/modrinth-project-pages.md) for both read checks,
+confirm that CurseForge-only skips the live Modrinth step and record the URLs.
+Writes are unverified and out of scope. Finish the server rehearsal and handoff.
+
 ## CurseForge catalog exception (2026-12-20)
 
 The [first catalog check](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50612951262)
