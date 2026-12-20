@@ -23,9 +23,19 @@ pins are beta builds for stable games.
 
 [PR #9](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/pull/9) merged the
 [shared listing copy](gradle/modrinth-project-pages.md#live-update-record)
-at `fd583bc`. Finish verifying both live summaries and descriptions.
-Check outstanding runs before taking any action. Use read-only CLI
-checks while caches refresh. Do not repeat a successful write.
+at `fd583bc`. Both descriptions and the Modrinth summary were updated
+through the CLI. The CurseForge summary was saved in General. The first
+verification attempts saw cached data. After refresh, both local CLIs,
+the [both-store check](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50656950531)
+and the [CurseForge-only check](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50656978699)
+passed. The latter skipped Modrinth.
+
+**No outstanding 1.5.0 release or listing work.** Keep `v1.5.0` on
+`2a123a4`. For the next stable game, follow the
+[compatibility playbook](gradle/compatibility-release-playbook.md).
+Retest the existing jars before adding a range. For listing maintenance,
+start with [read-only checks](gradle/modrinth-project-pages.md#sync-the-listings).
+Never repeat a write to verify cached data.
 
 ## Migration log (newest first)
 

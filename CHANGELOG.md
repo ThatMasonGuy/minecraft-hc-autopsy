@@ -15,6 +15,13 @@ release notes in `gradle/release-notes/<mod_version>.md`.
   the [evidence index](gradle/smoke-tests.json) and created the annotated
   tag and [GitHub Release](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/releases/tag/v1.5.0).
 
+- Synchronized both summaries and descriptions from `fd583bc`. Used the
+  CLI for both descriptions and Modrinth's summary, and CurseForge General
+  for its short summary. Cached reads delayed verification. Once fresh,
+  [both stores](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50656950531)
+  matched the shared text. [CurseForge alone](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50656978699)
+  also passed with Modrinth skipped. Each change was submitted once.
+
 - Prepared a shared 1.5.0 summary and installation guide for Modrinth and
   CurseForge. Checked the original pages on main, the CurseForge-only
   dispatch, command examples and the rendering of all 27 new blocks.

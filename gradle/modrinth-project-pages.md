@@ -198,17 +198,35 @@ Is your Minecraft version missing, or is there a feature you’d like to see?
 
 ## Live Update Record
 
-- 2026-12-21. Verified the original public copy after [PR #8](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/pull/8)
-  merged at `2a123a4b3bd5e279e1341d41ab0edf19f36eec00`.
-  [Both stores](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50644972535)
-  passed. The logs confirmed an exact Modrinth match for `4eBkeUAl` and
-  a matching summary and rendered body for CurseForge `1866986`.
-  The [CurseForge-only check](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50644433471)
-  passed with the live Modrinth step skipped. Both ran 23 offline tests
-  with `apply=false`. An [earlier read](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50644413387)
-  was still queued with no assigned job when the second check started.
-  The shared copy above now targets Fabric and NeoForge. Verify both
-  summaries and descriptions again after the 1.5.0 listing changes.
+- 2026-12-21. [PR #9](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/pull/9)
+  merged the Fabric and NeoForge copy at `fd583bc4d1d8d8bb948c74e4d56c234ac07fe6b4`.
+  The [CurseForge preflight](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50650305456)
+  found the expected changes to both fields and skipped Modrinth.
+  Saved the short summary in CurseForge General and verified it on the
+  public page. The CLI remains read-only for that field.
+- [The combined dispatch](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50650443606)
+  updated the Modrinth summary and Markdown. Its immediate read showed
+  stale data, so it failed and skipped CurseForge. Both the slug and
+  project ID later returned the exact updated fields. The separate
+  [CurseForge dispatch](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50650541354)
+  skipped Modrinth and submitted the description once. CFWidget still
+  showed the old summary, body and 1.4.2 file, so verification failed.
+  The author portal and public listing showed the updated text. The
+  public files page included all three approved 1.5.0 releases.
+- Final verification on 2026-12-21 used the same `fd583bc` revision.
+  Both local CLIs matched after the cache refreshed. The hosted
+  [both-store check](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50656950531)
+  confirmed the exact Modrinth summary and Markdown and the CurseForge
+  summary and rendered description. All 27 blocks matched. The
+  [CurseForge-only check](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50656978699)
+  passed with the Modrinth step skipped. Each ran 23 offline tests with
+  `apply=false`. Neither store needed another write.
+
+- 2026-12-21. Verified the original copy after [PR #8](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/pull/8)
+  merged at `2a123a4b3bd5e279e1341d41ab0edf19f36eec00`. The [first read](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50644413387)
+  was delayed in the queue. It and [the second check](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50644972535)
+  both passed on both stores. The [CurseForge-only check](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50644433471)
+  passed with the Modrinth step skipped. These checks used `apply=false`.
 
 - 2026-12-20. Migrated the original HC Autopsy copy from `7c6dd7b`.
   The one-line summary and full Markdown including line breaks compare
