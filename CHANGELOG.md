@@ -5,6 +5,44 @@ release notes in `gradle/release-notes/<mod_version>.md`.
 
 ## Unreleased
 
+- Prepared the 1.5.0 release documentation. Kept the empty NeoForge
+  server comparison in the test record and the installation instructions
+  focused on the mod. Rechecked the three builds and original store text.
+
+- Verified the stable-only matrix at f1f49cc in run 50617809698. All 50 server
+  launches passed, the six dry-run plans matched locally, and the loader
+  predicates excluded 231 non-release Minecraft IDs. Repeated both Fabric
+  stock-client checks. The NeoForge file remained byte-identical.
+
+- Limited 1.5.0 to stable Minecraft releases. Derived both Fabric jars' exact
+  predicates from their game lists, retired snapshot and pre-release profiles,
+  removed the CurseForge exception and added rejection tests. Kept NeoForge
+  beta pins where required for stable games.
+
+- Recorded the successful 1.5.0 two-store rehearsal at 3f4f5bf with exact pins, 51 server results, matching Windows and Linux bytes, six plans and no uploads.
+
+- Added an empty NeoForge login control and recorded stock-client and legacy storage results. Recorded the NeoForge 26.4.1.3-beta control in the test results.
+
+- Updated the repository workflow and operating guides for shared gameplay, separate loader builds, controlled publishing and independent listing checks.
+
+- Added independent CLI checks and a guarded manual workflow for the two project pages, preserving both public fields and testing updates against mocks.
+
+- Recorded the absent CurseForge 26.3-snapshot-1 label. Kept the server test and Modrinth label while requiring every stable game on both stores.
+
+- Added server-only Modrinth and CurseForge release planning, validation and recovery with mock upload tests. Kept the original Fabric-only Gradle path.
+
+- Prepare 1.5.0 with two Fabric jars and one NeoForge jar, per-release notes and hashes in Fabric plans.
+
+- Verify one Java 17 NeoForge jar across 24 installed servers and extend stock-client wipe checks to 26.4.1.
+
+- Add a combined 26.x Fabric candidate, exact 26.4.1 runtime and per-launch jar hash checks.
+
+- Build a server-only NeoForge 1.21.1 prototype from shared code and verify a two-client wipe through restart.
+
+- Isolate Fabric callbacks and move smoke fixtures out of the server mod jar.
+
+- Add a stock-client Hardcore wipe and restart regression test against the packaged Fabric server.
+
 - Replace redundant version and download footers in Modrinth descriptions with a GitHub issue link for missing versions and feature requests.
 
 - Clarify HC Autopsy’s public feature summary and installation details in the canonical Modrinth copy and README.

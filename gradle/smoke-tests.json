@@ -14,155 +14,161 @@
     },
     "1.20-1.21.11": {
       "profile_id": "1.20-1.21.11",
+      "loader": "fabric",
+      "mod_version": "1.5.0",
+      "sha512": "708605d3a98042d34c154076dad1f28a8d526e60a0c2eb4c115dda43bb2263f5aab319b2aab64e3ac7ffd2d9c8012df64d5ad06d9b65e24aeb869af7ad0d06a4",
       "game_versions": {
         "1.20": {
           "status": "pass",
-          "notes": "Packaged release jar launched as hc-autopsy-server-only on a dedicated Fabric server, initialized HC Autopsy, created config and persistence directories, created an active run, registered /hcautopsy, executed representative /hcautopsy command paths with commandsExecuted=true, printed HCAUTOPSY_SERVER_SMOKE_TEST_PASS, and exited cleanly.",
-          "tested_at": "2026-06-24",
-          "method": "GitHub Actions Modrinth publish run 28090111826"
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486594",
+          "loader": "0.18.4",
+          "fabric_api": "0.83.0+1.20",
+          "java": 17
         },
         "1.20.1": {
           "status": "pass",
-          "notes": "Packaged release jar launched as hc-autopsy-server-only on a dedicated Fabric server, initialized HC Autopsy, created config and persistence directories, created an active run, registered /hcautopsy, executed representative /hcautopsy command paths with commandsExecuted=true, printed HCAUTOPSY_SERVER_SMOKE_TEST_PASS, and exited cleanly.",
-          "tested_at": "2026-06-24",
-          "method": "GitHub Actions Modrinth publish run 28090111826"
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486594",
+          "loader": "0.18.4",
+          "fabric_api": "0.92.9+1.20.1",
+          "java": 17
         },
         "1.20.2": {
           "status": "pass",
-          "notes": "Packaged release jar launched as hc-autopsy-server-only on a dedicated Fabric server, initialized HC Autopsy, created config and persistence directories, created an active run, registered /hcautopsy, executed representative /hcautopsy command paths with commandsExecuted=true, printed HCAUTOPSY_SERVER_SMOKE_TEST_PASS, and exited cleanly.",
-          "tested_at": "2026-06-24",
-          "method": "GitHub Actions Modrinth publish run 28090111826"
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486594",
+          "loader": "0.18.4",
+          "fabric_api": "0.91.6+1.20.2",
+          "java": 17
         },
         "1.20.3": {
           "status": "pass",
-          "notes": "Packaged release jar launched as hc-autopsy-server-only on a dedicated Fabric server, initialized HC Autopsy, created config and persistence directories, created an active run, registered /hcautopsy, executed representative /hcautopsy command paths with commandsExecuted=true, printed HCAUTOPSY_SERVER_SMOKE_TEST_PASS, and exited cleanly.",
-          "tested_at": "2026-06-24",
-          "method": "GitHub Actions Modrinth publish run 28090111826"
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486594",
+          "loader": "0.18.4",
+          "fabric_api": "0.91.1+1.20.3",
+          "java": 17
         },
         "1.20.4": {
           "status": "pass",
-          "notes": "Packaged release jar launched as hc-autopsy-server-only on a dedicated Fabric server, initialized HC Autopsy, created config and persistence directories, created an active run, registered /hcautopsy, executed representative /hcautopsy command paths with commandsExecuted=true, printed HCAUTOPSY_SERVER_SMOKE_TEST_PASS, and exited cleanly.",
-          "tested_at": "2026-06-24",
-          "method": "GitHub Actions Modrinth publish run 28090111826"
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486594",
+          "loader": "0.18.4",
+          "fabric_api": "0.97.3+1.20.4",
+          "java": 17
         },
         "1.20.5": {
           "status": "pass",
-          "notes": "Packaged release jar launched as hc-autopsy-server-only on a dedicated Fabric server, initialized HC Autopsy, created config and persistence directories, created an active run, registered /hcautopsy, executed representative /hcautopsy command paths with commandsExecuted=true, printed HCAUTOPSY_SERVER_SMOKE_TEST_PASS, and exited cleanly.",
-          "tested_at": "2026-06-24",
-          "method": "GitHub Actions Modrinth publish run 28090111826"
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486594",
+          "loader": "0.18.4",
+          "fabric_api": "0.97.8+1.20.5",
+          "java": 21
         },
         "1.20.6": {
           "status": "pass",
-          "notes": "Packaged release jar launched as hc-autopsy-server-only on a dedicated Fabric server, initialized HC Autopsy, created config and persistence directories, created an active run, registered /hcautopsy, executed representative /hcautopsy command paths with commandsExecuted=true, printed HCAUTOPSY_SERVER_SMOKE_TEST_PASS, and exited cleanly.",
-          "tested_at": "2026-06-24",
-          "method": "GitHub Actions Modrinth publish run 28090111826"
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486594",
+          "loader": "0.18.4",
+          "fabric_api": "0.100.8+1.20.6",
+          "java": 21
         },
         "1.21": {
           "status": "pass",
-          "notes": "Packaged release jar launched as hc-autopsy-server-only on a dedicated Fabric server, initialized HC Autopsy, created config and persistence directories, created an active run, registered /hcautopsy, executed representative /hcautopsy command paths with commandsExecuted=true, printed HCAUTOPSY_SERVER_SMOKE_TEST_PASS, and exited cleanly.",
-          "tested_at": "2026-06-24",
-          "method": "GitHub Actions Modrinth publish run 28090111826"
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486594",
+          "loader": "0.18.4",
+          "fabric_api": "0.102.0+1.21",
+          "java": 21
         },
         "1.21.1": {
           "status": "pass",
-          "notes": "Packaged release jar launched as hc-autopsy-server-only on a dedicated Fabric server, initialized HC Autopsy, created config and persistence directories, created an active run, registered /hcautopsy, executed representative /hcautopsy command paths with commandsExecuted=true, printed HCAUTOPSY_SERVER_SMOKE_TEST_PASS, and exited cleanly.",
-          "tested_at": "2026-06-24",
-          "method": "GitHub Actions Modrinth publish run 28090111826"
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486594",
+          "loader": "0.18.4",
+          "fabric_api": "0.116.12+1.21.1",
+          "java": 21
         },
         "1.21.2": {
           "status": "pass",
-          "notes": "Packaged release jar launched as hc-autopsy-server-only on a dedicated Fabric server, initialized HC Autopsy, created config and persistence directories, created an active run, registered /hcautopsy, executed representative /hcautopsy command paths with commandsExecuted=true, printed HCAUTOPSY_SERVER_SMOKE_TEST_PASS, and exited cleanly.",
-          "tested_at": "2026-06-24",
-          "method": "GitHub Actions Modrinth publish run 28090111826"
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486594",
+          "loader": "0.18.4",
+          "fabric_api": "0.106.1+1.21.2",
+          "java": 21
         },
         "1.21.3": {
           "status": "pass",
-          "notes": "Packaged release jar launched as hc-autopsy-server-only on a dedicated Fabric server, initialized HC Autopsy, created config and persistence directories, created an active run, registered /hcautopsy, executed representative /hcautopsy command paths with commandsExecuted=true, printed HCAUTOPSY_SERVER_SMOKE_TEST_PASS, and exited cleanly.",
-          "tested_at": "2026-06-24",
-          "method": "GitHub Actions Modrinth publish run 28090111826"
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486594",
+          "loader": "0.18.4",
+          "fabric_api": "0.114.1+1.21.3",
+          "java": 21
         },
         "1.21.4": {
           "status": "pass",
-          "notes": "Packaged release jar launched as hc-autopsy-server-only on a dedicated Fabric server, initialized HC Autopsy, created config and persistence directories, created an active run, registered /hcautopsy, executed representative /hcautopsy command paths with commandsExecuted=true, printed HCAUTOPSY_SERVER_SMOKE_TEST_PASS, and exited cleanly.",
-          "tested_at": "2026-06-24",
-          "method": "GitHub Actions Modrinth publish run 28090111826"
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486594",
+          "loader": "0.18.4",
+          "fabric_api": "0.119.4+1.21.4",
+          "java": 21
         },
         "1.21.5": {
           "status": "pass",
-          "notes": "Packaged release jar launched as hc-autopsy-server-only on a dedicated Fabric server, initialized HC Autopsy, created config and persistence directories, created an active run, registered /hcautopsy, executed representative /hcautopsy command paths with commandsExecuted=true, printed HCAUTOPSY_SERVER_SMOKE_TEST_PASS, and exited cleanly.",
-          "tested_at": "2026-06-24",
-          "method": "GitHub Actions Modrinth publish run 28090111826"
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486594",
+          "loader": "0.18.4",
+          "fabric_api": "0.128.2+1.21.5",
+          "java": 21
         },
         "1.21.6": {
           "status": "pass",
-          "notes": "Packaged release jar launched as hc-autopsy-server-only on a dedicated Fabric server, initialized HC Autopsy, created config and persistence directories, created an active run, registered /hcautopsy, executed representative /hcautopsy command paths with commandsExecuted=true, printed HCAUTOPSY_SERVER_SMOKE_TEST_PASS, and exited cleanly.",
-          "tested_at": "2026-06-24",
-          "method": "GitHub Actions Modrinth publish run 28090111826"
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486594",
+          "loader": "0.18.4",
+          "fabric_api": "0.128.2+1.21.6",
+          "java": 21
         },
         "1.21.7": {
           "status": "pass",
-          "notes": "Packaged release jar launched as hc-autopsy-server-only on a dedicated Fabric server, initialized HC Autopsy, created config and persistence directories, created an active run, registered /hcautopsy, executed representative /hcautopsy command paths with commandsExecuted=true, printed HCAUTOPSY_SERVER_SMOKE_TEST_PASS, and exited cleanly.",
-          "tested_at": "2026-06-24",
-          "method": "GitHub Actions Modrinth publish run 28090111826"
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486594",
+          "loader": "0.18.4",
+          "fabric_api": "0.129.0+1.21.7",
+          "java": 21
         },
         "1.21.8": {
           "status": "pass",
-          "notes": "Packaged release jar launched as hc-autopsy-server-only on a dedicated Fabric server, initialized HC Autopsy, created config and persistence directories, created an active run, registered /hcautopsy, executed representative /hcautopsy command paths with commandsExecuted=true, printed HCAUTOPSY_SERVER_SMOKE_TEST_PASS, and exited cleanly.",
-          "tested_at": "2026-06-24",
-          "method": "GitHub Actions Modrinth publish run 28090111826"
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486594",
+          "loader": "0.18.4",
+          "fabric_api": "0.136.1+1.21.8",
+          "java": 21
         },
         "1.21.9": {
           "status": "pass",
-          "notes": "Packaged release jar launched as hc-autopsy-server-only on a dedicated Fabric server, initialized HC Autopsy, created config and persistence directories, created an active run, registered /hcautopsy, executed representative /hcautopsy command paths with commandsExecuted=true, printed HCAUTOPSY_SERVER_SMOKE_TEST_PASS, and exited cleanly.",
-          "tested_at": "2026-06-24",
-          "method": "GitHub Actions Modrinth publish run 28090111826"
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486594",
+          "loader": "0.18.4",
+          "fabric_api": "0.134.1+1.21.9",
+          "java": 21
         },
         "1.21.10": {
           "status": "pass",
-          "notes": "Packaged release jar launched as hc-autopsy-server-only on a dedicated Fabric server, initialized HC Autopsy, created config and persistence directories, created an active run, registered /hcautopsy, executed representative /hcautopsy command paths with commandsExecuted=true, printed HCAUTOPSY_SERVER_SMOKE_TEST_PASS, and exited cleanly.",
-          "tested_at": "2026-06-24",
-          "method": "GitHub Actions Modrinth publish run 28090111826"
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486594",
+          "loader": "0.18.4",
+          "fabric_api": "0.138.4+1.21.10",
+          "java": 21
         },
         "1.21.11": {
           "status": "pass",
-          "notes": "Packaged release jar launched as hc-autopsy-server-only on a dedicated Fabric server, initialized HC Autopsy, created config and persistence directories, created an active run, registered /hcautopsy, executed representative /hcautopsy command paths with commandsExecuted=true, printed HCAUTOPSY_SERVER_SMOKE_TEST_PASS, and exited cleanly.",
-          "tested_at": "2026-06-24",
-          "method": "GitHub Actions Modrinth publish run 28090111826"
-        }
-      }
-    },
-    "26.1-26.3-snapshot-1": {
-      "profile_id": "26.1-26.3-snapshot-1",
-      "game_versions": {
-        "26.1": {
-          "status": "pass",
-          "notes": "Packaged release jar launched as hc-autopsy-server-only on a dedicated Fabric server, initialized HC Autopsy, created config and persistence directories, created an active run, registered /hcautopsy, executed representative /hcautopsy command paths with commandsExecuted=true, printed HCAUTOPSY_SERVER_SMOKE_TEST_PASS, and exited cleanly.",
-          "tested_at": "2026-06-24",
-          "method": "GitHub Actions Modrinth publish run 28090111826"
-        },
-        "26.1.1": {
-          "status": "pass",
-          "notes": "Packaged release jar launched as hc-autopsy-server-only on a dedicated Fabric server, initialized HC Autopsy, created config and persistence directories, created an active run, registered /hcautopsy, executed representative /hcautopsy command paths with commandsExecuted=true, printed HCAUTOPSY_SERVER_SMOKE_TEST_PASS, and exited cleanly.",
-          "tested_at": "2026-06-24",
-          "method": "GitHub Actions Modrinth publish run 28090111826"
-        },
-        "26.1.2": {
-          "status": "pass",
-          "notes": "Packaged release jar launched as hc-autopsy-server-only on a dedicated Fabric server, initialized HC Autopsy, created config and persistence directories, created an active run, registered /hcautopsy, executed representative /hcautopsy command paths with commandsExecuted=true, printed HCAUTOPSY_SERVER_SMOKE_TEST_PASS, and exited cleanly.",
-          "tested_at": "2026-06-24",
-          "method": "GitHub Actions Modrinth publish run 28090111826"
-        },
-        "26.2": {
-          "status": "pass",
-          "notes": "Packaged release jar launched as hc-autopsy-server-only on a dedicated Fabric server, initialized HC Autopsy, created config and persistence directories, created an active run, registered /hcautopsy, executed representative /hcautopsy command paths with commandsExecuted=true, printed HCAUTOPSY_SERVER_SMOKE_TEST_PASS, and exited cleanly.",
-          "tested_at": "2026-06-24",
-          "method": "GitHub Actions Modrinth publish run 28090111826"
-        },
-        "26.3-snapshot-1": {
-          "status": "pass",
-          "notes": "Packaged release jar launched as hc-autopsy-server-only on a dedicated Fabric server, initialized HC Autopsy, created config and persistence directories, created an active run, registered /hcautopsy, executed representative /hcautopsy command paths with commandsExecuted=true, printed HCAUTOPSY_SERVER_SMOKE_TEST_PASS, and exited cleanly.",
-          "tested_at": "2026-06-24",
-          "method": "GitHub Actions Modrinth publish run 28090111826"
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486594",
+          "loader": "0.18.4",
+          "fabric_api": "0.141.1+1.21.11",
+          "java": 21
         }
       }
     },
@@ -180,6 +186,246 @@
           "notes": "Gradle-packaged release jar passed exact dedicated Fabric server smoke with command registration, execution, functional assertions, persistence and clean shutdown.",
           "tested_at": "2026-12-11",
           "method": "GitHub Actions candidate smoke validation run 48699684397"
+        }
+      }
+    },
+    "26.1-26.4.1": {
+      "profile_id": "26.1-26.4.1",
+      "loader": "fabric",
+      "mod_version": "1.5.0",
+      "sha512": "d435b04690cf46a45db2dab65e65b818106ac5523bbe85556a7815ae32f67fd3eac47050f5299c14c7860b92a8bb24cf42a82387787567407689d6b84fbc21b9",
+      "game_versions": {
+        "26.1": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486633",
+          "loader": "0.19.3",
+          "fabric_api": "0.150.0+26.1.2",
+          "java": 25
+        },
+        "26.1.1": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486633",
+          "loader": "0.19.3",
+          "fabric_api": "0.150.0+26.1.2",
+          "java": 25
+        },
+        "26.1.2": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486633",
+          "loader": "0.19.3",
+          "fabric_api": "0.150.0+26.1.2",
+          "java": 25
+        },
+        "26.2": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486633",
+          "loader": "0.19.3",
+          "fabric_api": "0.153.0+26.2",
+          "java": 25
+        },
+        "26.3": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486633",
+          "loader": "0.20.1",
+          "fabric_api": "0.169.0+26.3",
+          "java": 25
+        },
+        "26.4": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486633",
+          "loader": "0.20.1",
+          "fabric_api": "0.169.3+26.4",
+          "java": 25
+        },
+        "26.4.1": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486633",
+          "loader": "0.20.1",
+          "fabric_api": "0.170.0+26.4.1",
+          "java": 25
+        }
+      }
+    },
+    "neoforge-1.20.2-26.4.1": {
+      "profile_id": "neoforge-1.20.2-26.4.1",
+      "loader": "neoforge",
+      "mod_version": "1.5.0",
+      "sha512": "e4f243bab2a4475f09084750fc76c016b297b2f8919124822e083b66df442f842a4691475f01917ebceba4bba229bacd27ab58f4c5582d93e88afd975285027d",
+      "game_versions": {
+        "1.20.2": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486574",
+          "neoforge": "20.2.93",
+          "java": 17
+        },
+        "1.20.3": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486574",
+          "neoforge": "20.3.8-beta",
+          "java": 17
+        },
+        "1.20.4": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486574",
+          "neoforge": "20.4.253",
+          "java": 17
+        },
+        "1.20.5": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486574",
+          "neoforge": "20.5.21-beta",
+          "java": 21
+        },
+        "1.20.6": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486574",
+          "neoforge": "20.6.144",
+          "java": 21
+        },
+        "1.21": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486574",
+          "neoforge": "21.0.167",
+          "java": 21
+        },
+        "1.21.1": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486574",
+          "neoforge": "21.1.268",
+          "java": 21
+        },
+        "1.21.2": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486574",
+          "neoforge": "21.2.1-beta",
+          "java": 21
+        },
+        "1.21.3": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486574",
+          "neoforge": "21.3.100",
+          "java": 21
+        },
+        "1.21.4": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486574",
+          "neoforge": "21.4.161",
+          "java": 21
+        },
+        "1.21.5": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486574",
+          "neoforge": "21.5.101",
+          "java": 21
+        },
+        "1.21.6": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486574",
+          "neoforge": "21.6.20-beta",
+          "java": 21
+        },
+        "1.21.7": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486574",
+          "neoforge": "21.7.25-beta",
+          "java": 21
+        },
+        "1.21.8": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486574",
+          "neoforge": "21.8.57",
+          "java": 21
+        },
+        "1.21.9": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486574",
+          "neoforge": "21.9.16-beta",
+          "java": 21
+        },
+        "1.21.10": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486574",
+          "neoforge": "21.10.64",
+          "java": 21
+        },
+        "1.21.11": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486574",
+          "neoforge": "21.11.48",
+          "java": 21
+        },
+        "26.1": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486574",
+          "neoforge": "26.1.0.19-beta",
+          "java": 25
+        },
+        "26.1.1": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486574",
+          "neoforge": "26.1.1.15-beta",
+          "java": 25
+        },
+        "26.1.2": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486574",
+          "neoforge": "26.1.2.130",
+          "java": 25
+        },
+        "26.2": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486574",
+          "neoforge": "26.2.0.95",
+          "java": 25
+        },
+        "26.3": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486574",
+          "neoforge": "26.3.0.119",
+          "java": 25
+        },
+        "26.4": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486574",
+          "neoforge": "26.4.0.34-beta",
+          "java": 25
+        },
+        "26.4.1": {
+          "status": "pass",
+          "tested_at": "2026-12-20",
+          "method": "Stable Minecraft dry run 50617809698, job 156188486574",
+          "neoforge": "26.4.1.3-beta",
+          "java": 25
         }
       }
     }

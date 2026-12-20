@@ -1,8 +1,8 @@
 # Minecraft Version Profiles
 
 This directory contains the multi-version profile metadata used by Gradle.
-The default local development profile is `1.21.11`; supported release profiles
-are `1.20-1.21.11` and `26.1-26.3-snapshot-1`.
+The default Fabric development profile is `1.21.11`. Supported Fabric release profiles
+are `1.20-1.21.11` and `26.1-26.4.1`.
 
 ## Goal
 
@@ -27,51 +27,63 @@ The current `gradle.properties` model uses:
 
 ```properties
 minecraft_version_profile=1.21.11
-supported_minecraft_version_profiles=1.20-1.21.11,26.1-26.3-snapshot-1
-candidate_minecraft_version_profiles=26.3-26.4
+supported_minecraft_version_profiles=1.20-1.21.11,26.1-26.4.1
+candidate_minecraft_version_profiles=
 ```
 
 Only keep a profile supported while it builds, verifies metadata, passes binary
 runtime checks, and has passing launcher smoke records for every listed game
 version.
 
-Candidate profiles should start as broad as honestly possible. The promoted
-supported list is `1.20-1.21.11,26.1-26.3-snapshot-1`; both profiles pass local
-`buildRelease` compile probes, release-jar metadata probes, and
-dedicated-server smoke validation. Donor split profiles such as
-`1.20-1.20.4` and `1.20.5-1.21.10`, plus the cleaner `1.20.5-1.21.11`
-fallback, are probes, not the target shape for HC Autopsy. Split a profile
-only after binary runtime checks, dependency metadata, or smoke tests prove
-that one jar cannot honestly cover the proposed range.
+## Stable Minecraft releases only
 
-## Profile Fields
+Check every new game ID against the [Mojang manifest](https://piston-meta.mojang.com/mc/game/version_manifest_v2.json).
+Only entries with `type=release` qualify. Do not add snapshots, pre-releases
+or release candidates. The build and publisher reject nonnumeric game
+labels. The stable-only rule applies to Minecraft. Beta NeoForge builds
+can still serve stable games, and Loom build versions are independent.
+
+The two Fabric profiles compile once each against 1.20 and 26.2. Gradle
+generates an exact `=version` predicate per game from `modrinth_game_versions`.
+This keeps even prereleases between two stable patches out of the jar.
+Both stores must offer every game in that list.
+
+See the [NeoForge guide](../neoforge-porting.md) for its independent build.
+
+## NeoForge profiles
+
+The independent [profile JSON](../../modules/neoforge/profiles.json) maps a
+range to a compile `anchor`, Java bytecode level, `release` flag and ordered
+game-to-loader `runtimes`. Only `release: true` is selectable in the shared
+publisher. The selector is `neoforge-` followed by that range. A game needs
+its own tested runtime entry even when the jar and loader line stay the same.
+The root Fabric profile lists never select NeoForge files.
+
+## Fabric profile fields
 
 ```properties
 profile_id=1.20-1.21.11
-minecraft_version=<proven_compile_anchor>
-minecraft_dependency=>=1.20 <=1.21.11
+minecraft_version=1.20
 modrinth_game_versions=1.20,1.20.1,1.20.2,1.20.3,1.20.4,1.20.5,1.20.6,1.21,1.21.1,1.21.2,1.21.3,1.21.4,1.21.5,1.21.6,1.21.7,1.21.8,1.21.9,1.21.10,1.21.11
 compat_group=1.20-1.21.11
 loader_version=0.18.4
 loom_version=1.14-SNAPSHOT
-fabric_api_version=<matching Fabric API version>
+fabric_api_version=0.83.0+1.20
 java_version=17
 unobfuscated_minecraft=false
 ```
 
 - `profile_id` is the release output folder and Modrinth version suffix.
 - `minecraft_version` is the compile anchor used by Loom and mappings.
-- `minecraft_dependency` is the Fabric Loader dependency range written into
-  `fabric.mod.json`.
-- `modrinth_game_versions` is the exact set of game versions to publish for the
-  jar after smoke testing.
+- `modrinth_game_versions` is the exact set of stable Minecraft releases
+  used for Fabric metadata, dedicated-server validation and both stores.
 - `compat_group` selects any version-specific source overlay.
 - `java_version` selects the Java compile release and generated Mixin
   compatibility level.
 - `unobfuscated_minecraft=true` is expected only for Minecraft `26.x` profiles
-  if this repo follows the donor non-remap build lane.
+  that use the non-remapping Loom plugin.
 
-## Current Commands
+## Fabric commands
 
 Show the active profile:
 
@@ -105,9 +117,9 @@ Build every supported profile:
 
 `buildValidationVersions` also exists and currently builds the supported
 profiles plus any configured candidate profiles. Passing that task is still a
-compile/package gate, not a runtime promotion signal.
+compile and package check. Promotion also requires launcher evidence.
 
-After smoke support exists:
+Run the dedicated server gates with
 
 ```powershell
 .\gradlew.bat verifySmokeTestMatrix

@@ -1,0 +1,192 @@
+import org.gradle.api.attributes.java.TargetJvmVersion
+
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+
+// Keep Loom out of this build. Only read the shared project identity.
+def repo = file('../..')
+def shared = new Properties()
+new File(repo, 'gradle.properties').withInputStream { shared.load(it) }
+group = shared.maven_group
+def profiles = new groovy.json.JsonSlurper().parse(file('profiles.json'))
+def profile = profiles[neo_profile]
+if (!profile || !profile.runtimes[profile.anchor]) {
+    throw new GradleException("Unknown or incomplete NeoForge profile ${neo_profile}. Choose from ${profiles.keySet()}")
+}
+// Only Minecraft game IDs need to be stable. NeoForge pins may be beta builds.
+if (profile.runtimes.keySet().any { !(it ==~ /[0-9]+(\.[0-9]+){1,2}/) }) {
+    throw new GradleException("Expected stable Minecraft releases in NeoForge profile $neo_profile")
+}
+def anchor = profile.anchor
+def legacyGames = ['1.20.2', '1.20.3', '1.20.4']
+def oldToml = profile.runtimes.keySet().intersect(legacyGames)
+def newToml = profile.runtimes.keySet() - oldToml
+def releaseBuild = providers.gradleProperty('neo_release').getOrElse('false').toBoolean()
+if (releaseBuild && profile.release != true) {
+    throw new GradleException("NeoForge profile ${neo_profile} is not enabled for release")
+}
+version = releaseBuild ? shared.mod_version : "${shared.mod_version}-candidate"
+base.archivesName = "${shared.archives_base_name}-neoforge-mc${neo_profile}"
+layout.buildDirectory = layout.projectDirectory.dir("build/${neo_profile}")
+
+// Compile against the anchor JDK. Keep production bytecode usable on the oldest runtime.
+def anchorJava = anchor.startsWith('26.') ? 25 : 21
+java.toolchain.languageVersion = JavaLanguageVersion.of(anchorJava)
+configurations.compileClasspath.attributes.attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, anchorJava)
+configurations.runtimeClasspath.attributes.attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, anchorJava)
+compileJava.options.release = profile.java
+
+neoForge {
+    version = profile.runtimes[anchor]
+}
+
+repositories {
+    mavenCentral()
+}
+
+sourceSets {
+    main.java.srcDir "$repo/src/main/java"
+    installedTest {
+        java.srcDir "$repo/src/smoke/java"
+        compileClasspath += sourceSets.main.compileClasspath + files(tasks.named('jar'))
+    }
+    test {
+        java.srcDir "$repo/src/test/java"
+        compileClasspath += sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.compileClasspath
+    }
+}
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.3'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.3'
+}
+
+test {
+    useJUnitPlatform()
+    workingDir temporaryDir
+}
+
+// Maven unions keep intervening snapshots and untested patches out of the game predicate.
+def tokensFor = { games, legacy ->
+    def pins = games.collect { profile.runtimes[it] }
+    [version: project.version,
+     loader_range: legacy ? '[1,3)' : '[3,)',
+     required: legacy ? 'mandatory=true\ntype="required"' : 'type="required"',
+     minecraft_range: games.collect { "[${it}]" }.join(','),
+     neoforge_range: pins.collect { pin ->
+         def parts = pin.tokenize('.').dropRight(1)
+         parts[-1] = (parts.last().toInteger() + 1).toString()
+         def nextLine = parts.join('.')
+         // Maven sorts 26.4.1.0-beta before 26.4.1. End the previous interval
+         // at that first prerelease so the two intervals cannot overlap.
+         def upper = pins.find { it.startsWith("${nextLine}.0-") } ?: nextLine
+         "[${pin},${upper})"
+     }.join(',')]
+}
+def modern = tokensFor(newToml, false)
+def legacy = tokensFor(oldToml, true)
+processResources {
+    inputs.file('profiles.json')
+    inputs.property('modernMetadata', modern)
+    if (oldToml) inputs.property('legacyMetadata', legacy)
+    from("${repo}/src/main/resources") {
+        include 'hc-autopsy.mixins.json', 'assets/hc-autopsy/icon.png'
+    }
+    filesMatching('META-INF/neoforge.mods.toml') { expand(modern) }
+    if (oldToml) {
+        // Early NeoForge clients report a loading issue if a mod has no pack metadata.
+        from('src/legacy/pack.mcmeta')
+        from('src/main/resources/META-INF/neoforge.mods.toml') {
+            into 'META-INF'
+            rename { 'mods.toml' }
+            expand(legacy)
+        }
+    }
+    filesMatching('*.mixins.json') { expand(mixin_compatibility_level: "JAVA_${profile.java}") }
+}
+
+jar {
+    if (releaseBuild) {
+        destinationDirectory = new File(repo, "build/release/neoforge-${neo_profile}")
+    }
+    from(repo) {
+        include 'LICENSE', 'LICENSE-GPL-3.0'
+    }
+}
+
+def packaged = tasks.named('jar', Jar).flatMap { it.archiveFile }
+def verifyNeoJar = tasks.register('verifyNeoJar') {
+    group = 'verification'
+    inputs.file(packaged)
+    doLast {
+        def artifact = packaged.get().asFile
+        new java.util.zip.ZipFile(artifact).withCloseable { zip ->
+            def entries = zip.entries()*.name
+            def pkg = 'tempeststudios/hcautopsy/'
+            def required = ['META-INF/neoforge.mods.toml', 'hc-autopsy.mixins.json',
+                            'assets/hc-autopsy/icon.png', 'LICENSE', 'LICENSE-GPL-3.0'] +
+                    ['HCAutopsyNeoForge', 'HCAutopsy', 'mixin/ServerPlayerMixin',
+                     'command/CommandRegistry', 'lifecycle/RunManager'].collect { pkg + it + '.class' }
+            if (oldToml) required += ['META-INF/mods.toml', 'pack.mcmeta']
+            def forbidden = entries.findAll {
+                it.contains('Fabric') || it.contains('/smoke/') || it.contains('Probe') ||
+                it.contains('SmokeTest') || it.contains('client') || it == 'fabric.mod.json'
+            }
+            if (!entries.containsAll(required) || forbidden) {
+                throw new GradleException("Invalid jar. Missing ${required - entries}, unexpected $forbidden")
+            }
+            entries.findAll { it.endsWith('.class') }.each { path ->
+                new DataInputStream(zip.getInputStream(zip.getEntry(path))).withCloseable { input ->
+                    input.skipNBytes(6)
+                    if (input.readUnsignedShort() != 44 + profile.java) {
+                        throw new GradleException("Incorrect bytecode in $path")
+                    }
+                }
+            }
+            required.findAll { it.endsWith('.toml') }.each { path ->
+                def text = zip.getInputStream(zip.getEntry(path)).withCloseable { it.getText('UTF-8') }
+                def fields = path == 'META-INF/mods.toml' ? legacy : modern
+                if (![fields.minecraft_range, fields.neoforge_range, fields.loader_range,
+                      'modId="hcautopsy"', "version=\"$project.version\"",
+                      'hc-autopsy.mixins.json'].every { text.contains(it) } || text.contains('$' + '{')) {
+                    throw new GradleException("Incorrect loader or game metadata in $path")
+                }
+            }
+            def mixin = zip.getInputStream(zip.getEntry('hc-autopsy.mixins.json')).withCloseable {
+                new groovy.json.JsonSlurper().parse(it)
+            }
+            if (mixin.compatibilityLevel != "JAVA_$profile.java" ||
+                    mixin.mixins != ['ServerPlayerMixin'] || !mixin.required || mixin.client) {
+                throw new GradleException('Expected the required player death mixin')
+            }
+        }
+        logger.lifecycle("Verified NeoForge jar $artifact.name")
+    }
+}
+tasks.named('check') { dependsOn verifyNeoJar }
+
+compileInstalledTestJava.options.release = profile.java
+tasks.register('installedTestJar', Jar) {
+    group = 'verification'
+    description = 'Package the separate installed-server assertions.'
+    dependsOn verifyNeoJar
+    from sourceSets.installedTest.output
+    destinationDirectory = layout.buildDirectory.dir('probes')
+    archiveFileName = 'hc-autopsy-installed-test.jar'
+    from('src/installedTest/metadata') {
+        into 'META-INF'
+        rename { 'neoforge.mods.toml' }
+        expand(loader_range: '[3,)')
+    }
+    if (oldToml) {
+        from('src/legacy/pack.mcmeta')
+        from('src/installedTest/metadata') {
+            into 'META-INF'
+            rename { 'mods.toml' }
+            expand(loader_range: '[1,3)')
+        }
+    }
+}

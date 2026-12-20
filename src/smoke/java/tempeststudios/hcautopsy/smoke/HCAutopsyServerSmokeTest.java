@@ -1,4 +1,4 @@
-package tempeststudios.hcautopsy;
+package tempeststudios.hcautopsy.smoke;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
@@ -8,9 +8,11 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.brigadier.tree.ArgumentCommandNode;
 import com.mojang.brigadier.tree.CommandNode;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import tempeststudios.hcautopsy.HCAutopsy;
+import java.util.Map;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import tempeststudios.hcautopsy.data.RunMetadata;
 import tempeststudios.hcautopsy.data.RunState;
 import tempeststudios.hcautopsy.data.WipeCause;
@@ -45,25 +47,15 @@ public final class HCAutopsyServerSmokeTest {
     public static void recordRegisteredCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
         if (Boolean.getBoolean(SMOKE_TEST_PROPERTY)) {
             // The runtime Commands.getDispatcher accessor disappeared in 26.4.
-            // Observe the actual dispatcher supplied by Fabric's registration event.
+            // Observe the actual dispatcher supplied by the loader's registration event.
             registeredRoot = dispatcher.getRoot();
         }
     }
 
-    public static void registerIfEnabled() {
-        if (!Boolean.getBoolean(SMOKE_TEST_PROPERTY)) {
-            return;
-        }
-
-        if (System.getProperty("hcautopsy.dataDir", "").isBlank()) {
+    public static void tick(MinecraftServer server) {
+        if (!Boolean.getBoolean(SMOKE_TEST_PROPERTY) || System.getProperty("hcautopsy.dataDir", "").isBlank()) {
             throw new IllegalStateException("Server smoke requires an isolated hcautopsy.dataDir.");
         }
-
-        System.out.println("[HCAutopsy] Automated server smoke test armed.");
-        ServerTickEvents.END_SERVER_TICK.register(HCAutopsyServerSmokeTest::tick);
-    }
-
-    private static void tick(MinecraftServer server) {
         if (complete) {
             return;
         }
@@ -85,7 +77,7 @@ public final class HCAutopsyServerSmokeTest {
                         + System.getProperty("hcautopsy.smokeReleaseProfile", "unknown")
                         + " installSet="
                         + System.getProperty("hcautopsy.smokeInstallSet", "unknown")
-                        + " commandRegistered=true"
+                        + " deathMixin=true commandRegistered=true"
                         + " commandsExecuted=true functionalAssertions=true"
                         + " configLoaded=true"
                         + " persistenceDir="
@@ -108,6 +100,8 @@ public final class HCAutopsyServerSmokeTest {
         if (HCAutopsy.getRunManager() == null || !HCAutopsy.getRunManager().hasActiveRun()) {
             throw new IllegalStateException("Server smoke test found no active HC Autopsy run.");
         }
+        require(java.util.Arrays.stream(ServerPlayer.class.getDeclaredMethods())
+                .anyMatch(method -> method.getName().contains("hcautopsy$die")), "player death mixin applied");
         requireCommand(server, "hcautopsy");
         requireCommand(server, "hcautopsy", "status");
         requireCommand(server, "hcautopsy", "run", "list");
@@ -357,10 +351,38 @@ public final class HCAutopsyServerSmokeTest {
     }
 
     private static void exerciseWipeSummaryBroadcast() {
-        if (HCAutopsy.getRunManager() == null) {
-            throw new IllegalStateException("Server smoke test could not exercise wipe summary without a run manager.");
-        }
-        HCAutopsy.getRunManager().broadcastSmokeTestWipeSummary();
+        UUID smokePlayer = UUID.nameUUIDFromBytes("hc-autopsy-smoke-player".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        HCAutopsy.getPersistence().rememberPlayer(smokePlayer, "SmokeTester");
+
+        RunMetadata smokeRun = new RunMetadata("smoke__wipe-summary", HCAutopsy.getRunManager().getActiveRun().getWorldName());
+        smokeRun.markWiped(WipeCause.create(
+                smokePlayer,
+                "SmokeTester",
+                "SmokeTester hit the ground too hard",
+                "fall",
+                null,
+                null
+        ));
+
+        Map<UUID, String> snapshots = Map.of(smokePlayer, """
+                {
+                  "stats": {
+                    "minecraft:custom": {
+                      "minecraft:play_time": 2400,
+                      "minecraft:damage_taken": 45,
+                      "minecraft:damage_dealt": 120,
+                      "minecraft:deaths": 1
+                    },
+                    "minecraft:mined": {
+                      "minecraft:stone": 16,
+                      "minecraft:diamond_ore": 1,
+                      "minecraft:deepslate_diamond_ore": 2
+                    }
+                  }
+                }
+                """);
+        HCAutopsy.getRunManager().broadcastWipeSummary(smokeRun, snapshots,
+                new AggregationEngine().aggregate(snapshots.values()));
     }
 
     private static Method findPerformPrefixedCommand(Object commands, Object source) throws NoSuchMethodException {

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "hc-autopsy-probe",
+  "version": "1.0.0",
+  "environment": "server",
+  "entrypoints": {"main": ["tempeststudios.hcautopsy.smoke.FabricProbe"]},
+  "depends": {"hc-autopsy": "*", "fabric-api": "*"}
+}

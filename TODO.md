@@ -1,5 +1,162 @@
 # HC Autopsy TODO
 
+## Current handoff | 1.5.0 release preparation, 2026-12-21
+
+[PR #8](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/pull/8) targets
+stable Minecraft releases only. Fabric covers 19 remapped and 7 official-name
+games. The one NeoForge jar covers 24 games, including 10 beta loader pins.
+The [previous rehearsal](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50617809698)
+passed all 50 server launches and matched local files and six plans.
+See [the verification record](gradle/smoke-tests.md#150-release-rehearsal)
+for the stock clients, 231 excluded non-release IDs and release hashes.
+Keep the empty-server control in engineering records. The loader behavior
+also occurred without HC Autopsy and is outside the mod's release notes.
+
+On 2026-12-21 both local builds, the matrix check, 53 Python tests and
+actionlint passed. Both stores showed 1.4.2 and both CLI checks matched
+the original Fabric copy. The owner approved merging, a fresh `main`
+rehearsal followed by both-store publication, the annotated tag and GitHub
+Release, and separate updates of both summaries and descriptions.
+
+1. After merge, check both original listings on `main`. Record the URLs, SHA
+   and skipped Modrinth step in the CurseForge-only run in the listing guide.
+2. Rehearse both stores from `main` and verify all three jars and six plans.
+   Publish from that exact SHA only after success. Follow the
+   [release guide](gradle/modrinth-publishing.md) for receipts and the tag.
+3. Review the multi-loader copy. Use the CLI for both descriptions and
+   Modrinth's summary. Use General in the CurseForge author portal only for
+   its short summary. Verify the final public pages and document results.
+
+```powershell
+gh workflow run sync-store-pages.yml --ref main -f destination=both -f apply=false
+gh workflow run sync-store-pages.yml --ref main -f destination=curseforge -f apply=false
+```
+
+## Migration log (newest first)
+
+The entries below describe the state at each commit. The handoff above
+supersedes their next steps.
+
+## Vanilla client and upgrade retest (2026-12-20)
+
+All four loader/game combinations completed the 1.5.0 two-player wipe and
+restart scenario. NeoForge 26.4.1.3-beta passed once in four attempts.
+Player two also disconnected on an empty install during network filter
+setup. Added --clean-neoforge with no automatic
+retries and tests for failing closed. See gradle/smoke-tests.md for counts,
+the control, the six-file 1.4.2 migration check and reproduction steps.
+All 51 offline tests passed. The local full gate and three pairs of store plans passed.
+Check the hosted report before handing off the draft.
+
+## Operating guides refreshed (2026-12-20)
+
+Updated AGENTS, README, the profile guide, testing and the compatibility
+playbook for the shared server implementation, installed NeoForge jobs,
+three release files, two stores and separate public checks. Historical
+Fabric plans are retained below. Fast hosted builds passed. Dry run
+50613037769 passed its catalog and 26.x worker. The downloaded 26.x jar
+matches the local bytes. Complete the other workers, verify final plans
+and log all evidence before opening a draft PR.
+
+## Separate public listing checks (2026-12-20)
+
+Preserved the original fields from 7c6dd7b exactly, including the current
+Fabric-only wording. Both read-only CLIs matched (Modrinth and CFWidget).
+49 Python tests passed, including mocked writes and failures. actionlint,
+parsed dispatch settings, scoped credentials and six offline main guard cases
+passed. The listing workflow is new. After a separately approved merge, follow
+[the listing guide](gradle/modrinth-project-pages.md) for both read checks,
+confirm that CurseForge-only skips the live Modrinth step and record the URLs.
+Writes are unverified and out of scope. Finish the server rehearsal and handoff.
+
+## CurseForge catalog exception (2026-12-20)
+
+The [first catalog check](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50612951262)
+found no CurseForge ID for `26.3-snapshot-1`. Only that historical snapshot
+may be absent from the Fabric file's CurseForge labels. Keep it in the
+Modrinth plan and server gate. Never substitute a nearby version. If the
+exact ID becomes available, the publisher will include it automatically.
+
+26 offline tests passed, including missing stable and ambiguous labels.
+Repeat the full both-store dry run on this revision.
+
+## Joint publisher rehearsal (2026-12-20)
+
+Prepared a default-dry manual workflow with three independent server workers,
+exact checked files, server tags, destination filters and Modrinth-to-CurseForge
+recovery. The local NeoForge 1.5.0 release passed all 24 installs. The full
+Fabric 1.5.0 gate is running. 25 offline tests and actionlint passed. Next
+verify hosted plans, port independent listing checks and refresh the handoff.
+No upload or listing change is authorized.
+
+## 1.5.0 release profiles prepared
+
+Promoted the verified Java 17 NeoForge profile and combined Fabric 26.x
+profile. Both supported Fabric jars and the NeoForge release passed builds,
+JUnit and packaged metadata checks. The three files exclude the test probes.
+Release smoke is running. Verify all 27 Fabric and 24 NeoForge rows again
+on the publication revision. Next implement the joint publisher, rehearse
+it with dry_run=true, and port the independent listing controls.
+
+## Installed candidate matrices verified
+
+One NeoForge candidate passed 24/24 dedicated server runs. One Fabric
+26.x candidate passed 8/8. Added an explicit Mixin minimum, checked the
+transformed death method, repeated the Fabric supported builds and tested
+1.21.1 and 26.4.1. Both loaders passed stock-client 26.4.1 wipe and restart,
+with unmodified NeoForge controls for server startup and command absence.
+Four offline observer tests pass. Next promote the three ranges, prepare
+player notes and repeat release-file verification before any publication.
+
+## Combined Fabric candidate
+
+The 26.2 anchor generates one exact predicate list for seven stable 26.x
+versions and the previously shipped snapshot. The supported builds, matrix
+check and candidate metadata passed. The same candidate passed 26.1,
+26.1.1 and 26.1.2. The full run is in progress and all rows are pending
+until verified. Each exact log records the tested SHA-512. Next finish
+both exact matrices before promoting anything.
+
+## NeoForge overlap verified
+
+The standalone 1.21.1 candidate passed 26 tests, jar verification and the
+two-client Hardcore wipe, chat, duplicate, rollback and restart exercise.
+A release request for this candidate failed closed. See gradle/neoforge-porting.md.
+Next test the widest NeoForge range and combine Fabric 26.x if proved.
+
+## Shared server logic and separate probes
+
+Fabric initialization, command, start, stop and join listeners now live
+under src/fabric. Both loaders can pass their config directory into the
+same guarded migration. No networking, client code or on-disk changes.
+Shared smoke assertions now run from a separate observer, with packaging
+checks to exclude fixtures. All three Fabric release builds, matrix,
+JUnit, selected 1.21.1 smoke and repeat stock wipe/restart passed. Next prove the 1.21.1 NeoForge
+candidate against the same stock-client scenario.
+
+## 2026-12-20 - Fabric baseline
+
+Started codex/hc-autopsy-multiloader at 7c6dd7b after a clean 12-commit
+fast-forward. Gradle 9.8.0 on Temurin 25 detected Temurin 17 and Microsoft 21.
+All three 1.4.2 Fabric builds, JUnit, metadata and matrix checks passed.
+Two stock 1.21.1 clients proved a real first wipe, duplicate rejection, both
+leaderboards, continuation and restart (see gradle/smoke-tests.md).
+
+Next isolate Fabric callbacks, prove one NeoForge 1.21.1 server, test the
+broadest jars through 26.4.1, then add both-store rehearsal and separate
+CLI listing checks. Public IDs are 4eBkeUAl and 1866986, both hc-autopsy.
+Keep the original public wording. No merge, publication or listing edits.
+
+## Earlier Fabric milestones
+
+<details>
+<summary>Historical Fabric checkpoints and original migration plan</summary>
+
+The rest of this section records earlier releases and experiments. Use
+the current handoff above and [compatibility](COMPATIBILITY.md) for the
+supported profiles, open work and server requirements.
+
+
 Modrinth listing copy: use the page’s existing compatibility list and Versions tab instead of duplicating them. The description links to GitHub for version requests and feature suggestions.
 
 - Listing refresh: updated the canonical Modrinth copy and aligned the README lead. Sync the summary and description from `gradle/modrinth-project-pages.md`; verify both fields against the API after writing. No release or version metadata change.
@@ -580,3 +737,5 @@ Current release record:
 - GitHub Release:
   `https://github.com/ThatMasonGuy/minecraft-hc-autopsy/releases/tag/v1.3.0`
 - Modrinth versions: `EY25dRsh` and `ouw0TJqM`.
+
+</details>

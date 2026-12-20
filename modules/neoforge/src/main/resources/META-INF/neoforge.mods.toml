@@ -1,0 +1,29 @@
+modLoader="javafml"
+loaderVersion="${loader_range}"
+license="LGPL-3.0-or-later"
+
+[[mods]]
+modId="hcautopsy"
+version="${version}"
+displayName="HC Autopsy"
+displayURL="https://github.com/ThatMasonGuy/minecraft-hc-autopsy"
+logoFile="assets/hc-autopsy/icon.png"
+authors="Tempest Studios"
+description="Capture Hardcore wipes, player statistics, leaderboards and lifetime run history on dedicated servers."
+
+[[mixins]]
+config="hc-autopsy.mixins.json"
+
+[[dependencies.hcautopsy]]
+modId="neoforge"
+${required}
+versionRange="${neoforge_range}"
+ordering="NONE"
+side="SERVER"
+
+[[dependencies.hcautopsy]]
+modId="minecraft"
+${required}
+versionRange="${minecraft_range}"
+ordering="NONE"
+side="SERVER"

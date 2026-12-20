@@ -1,3 +1,5 @@
+import java.security.MessageDigest
+
 plugins {
 	id 'net.fabricmc.fabric-loom-remap' apply false
 	id 'net.fabricmc.fabric-loom' apply false
@@ -38,6 +40,16 @@ def listProperty = { String key, String defaultValue ->
 			.collect { it.trim() }
 			.findAll { !it.isEmpty() }
 }
+// One stable game list drives the jar, smoke launches and both stores.
+def profileGameVersionsFor = { Properties profile ->
+	def anchor = profile.getProperty('minecraft_version').trim()
+	def games = (profile.getProperty('modrinth_game_versions') ?: anchor).split(',', -1).collect { it.trim() }
+	if (!games.contains(anchor) || games.toSet().size() != games.size() ||
+			games.any { !(it ==~ /[0-9]+(\.[0-9]+){1,2}/) }) {
+		throw new GradleException("Expected distinct stable Minecraft releases including $anchor, got $games")
+	}
+	return games
+}
 def selectedMinecraftVersion = versionProfile.getProperty('minecraft_version').trim()
 
 ext.minecraft_version_profile = versionProfileName
@@ -47,12 +59,9 @@ ext.loader_version = versionProfile.getProperty('loader_version').trim()
 ext.loom_version = versionProfile.getProperty('loom_version').trim()
 ext.fabric_api_version = versionProfile.getProperty('fabric_api_version').trim()
 ext.target_java_version = versionProfile.getProperty('java_version') as int
-ext.minecraft_dependency = profileProperty('minecraft_dependency', "~${selectedMinecraftVersion}")
 ext.compat_group = profileProperty('compat_group', minecraft_version_profile_id)
-ext.modrinth_game_versions = profileProperty('modrinth_game_versions', selectedMinecraftVersion)
-		.split(',')
-		.collect { it.trim() }
-		.findAll { !it.isEmpty() }
+ext.modrinth_game_versions = profileGameVersionsFor(versionProfile)
+ext.minecraft_dependency = modrinth_game_versions.collect { '=' + it }
 ext.unobfuscated_minecraft = profileProperty('unobfuscated_minecraft', 'false').toBoolean()
 ext.loom_plugin_id = unobfuscated_minecraft ? 'net.fabricmc.fabric-loom' : 'net.fabricmc.fabric-loom-remap'
 ext.fabric_dependency_configuration = unobfuscated_minecraft ? 'implementation' : 'modImplementation'
@@ -83,12 +92,24 @@ loom {
 sourceSets {
 	main {
 		java {
+			srcDir "src/fabric/java"
 			srcDir "src/compat/${compat_group}/main/java"
 		}
 		resources {
 			srcDir "src/compat/${compat_group}/main/resources"
 		}
 	}
+	fabricSmoke {
+		java.srcDir 'src/smoke/java'
+		compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+	}
+}
+
+// The isolated Loom server uses official development names for this observer.
+tasks.register('fabricProbeJar', Jar) {
+	from sourceSets.fabricSmoke.output
+	destinationDirectory = layout.buildDirectory.dir("probes/$minecraft_version_profile_id")
+	archiveFileName = 'hc-autopsy-probe.jar'
 }
 
 dependencies {
@@ -111,7 +132,7 @@ processResources {
 			fabric_api_version: fabric_api_version,
 			java_version: target_java_version,
 			mixin_compatibility_level: "JAVA_${target_java_version}",
-			minecraft_dependency: minecraft_dependency,
+			minecraft_dependency: groovy.json.JsonOutput.toJson(minecraft_dependency),
 			minecraft_version_profile_id: minecraft_version_profile_id,
 			compat_group: compat_group,
 			modrinth_game_versions: modrinth_game_versions.join(',')
@@ -120,6 +141,7 @@ processResources {
 	inputs.properties(resourceProperties)
 
 	filesMatching("fabric.mod.json") {
+		filter { String line -> line.replace('"${minecraft_dependency}"', resourceProperties.minecraft_dependency) }
 		expand(resourceProperties)
 	}
 	filesMatching("*.mixins.json") {
@@ -208,15 +230,6 @@ def loadVersionProfile = { String profileName ->
 def profileIdFor = { String profileName, Properties profile ->
 	def value = profile.getProperty('profile_id')
 	return value != null && !value.isBlank() ? value.trim() : profileName
-}
-
-def profileGameVersionsFor = { Properties profile ->
-	def selectedVersion = profile.getProperty('minecraft_version')
-	def value = profile.getProperty('modrinth_game_versions') ?: selectedVersion
-	return value.toString()
-			.split(',')
-			.collect { it.trim() }
-			.findAll { !it.isEmpty() }
 }
 
 def safeTaskSuffix = { String value ->
@@ -341,6 +354,11 @@ tasks.register('verifyReleaseMetadata') {
 		if (fabricMetadata.environment != 'server') {
 			throw new GradleException("${releaseJar.name} declares environment ${fabricMetadata.environment}, expected server.")
 		}
+		if (fabricMetadata.entrypoints != [main: ['tempeststudios.hcautopsy.HCAutopsyFabric']] ||
+				!entries.contains('tempeststudios/hcautopsy/HCAutopsyFabric.class') ||
+				entries.any { it.contains('/smoke/') || it.contains('SmokeTest') }) {
+			throw new GradleException("Expected only the Fabric server entrypoint and no smoke fixtures.")
+		}
 		if ((fabricMetadata.entrypoints ?: [:]).containsKey('client')) {
 			throw new GradleException("${releaseJar.name} declares a client entrypoint, but HC Autopsy is server-only.")
 		}
@@ -388,6 +406,7 @@ tasks.register('verifyReleaseMetadata') {
 }
 
 tasks.register('buildRelease') {
+	dependsOn tasks.named('fabricProbeJar')
 	group = 'build'
 	description = 'Builds, collects, and verifies the active Minecraft version profile release jar.'
 	dependsOn tasks.named('build')
@@ -473,8 +492,12 @@ tasks.register('verifySmokeTestMatrix') {
 				throw new GradleException("Smoke-test matrix is missing required profile '${profileId}'.")
 			}
 
-			profileGameVersionsFor(profile).each { gameVersion ->
-				def result = smokeProfile.game_versions ? smokeProfile.game_versions[gameVersion] : null
+			def games = profileGameVersionsFor(profile)
+			if (smokeProfile.game_versions?.keySet() != games.toSet()) {
+				throw new GradleException("Smoke-test matrix must match the exact stable games for $profileId.")
+			}
+			games.each { gameVersion ->
+				def result = smokeProfile.game_versions[gameVersion]
 				if (!result) {
 					throw new GradleException("Smoke-test matrix is missing required ${profileId} / ${gameVersion}.")
 				}
@@ -578,6 +601,9 @@ def registerSmokeTasks = { List<String> profiles, String taskPrefix, String buil
 				def modListFile = layout.buildDirectory.file("smoke-mod-lists/${profileId}/${gameVersion}/${installSet.id}.txt")
 				def smokeLogFile = layout.buildDirectory.file("smoke-logs/${profileId}/${gameVersion}/${installSet.id}.log")
 				def smokeOutput = new ByteArrayOutputStream()
+				def releaseJar = releaseJarDirectory.map { it.file(smokeReleaseJarFileName).asFile }
+				def digest = { MessageDigest.getInstance('SHA-512').digest(releaseJar.get().bytes).encodeHex().toString() }
+				def beforeLaunch
 				def runArguments = [
 						gradleWrapperExecutable,
 						installSet.launchTask,
@@ -603,19 +629,22 @@ def registerSmokeTasks = { List<String> profiles, String taskPrefix, String buil
 					ignoreExitValue = true
 
 					doFirst {
-						def releaseDir = releaseJarDirectory.get().asFile
-						def releaseJar = new File(releaseDir, smokeReleaseJarFileName)
-						if (!releaseJar.isFile()) {
+						if (!releaseJar.get().isFile()) {
 							throw new GradleException("Smoke test ${taskName} is missing release jar: ${releaseJar}")
 						}
 
 						def modList = modListFile.get().asFile
 						modList.parentFile.mkdirs()
-						modList.text = releaseJar.absolutePath + System.lineSeparator()
+						def probe = new File(rootDir, "build/probes/$profileId/hc-autopsy-probe.jar")
+						if (!probe.isFile()) throw new GradleException("Missing smoke probe: $probe")
+						beforeLaunch = digest()
+						modList.text = [releaseJar.get(), probe].collect { it.absolutePath + System.lineSeparator() }.join('')
 					}
 
 					doLast {
 						def outputText = smokeOutput.toString('UTF-8')
+						def runtime = loadVersionProfile(gameVersion)
+						outputText += "\nHC_AUTOPSY_ARTIFACT sha512=$beforeLaunch game=$gameVersion loader=$runtime.loader_version api=$runtime.fabric_api_version java=$runtime.java_version\n"
 						def logFile = smokeLogFile.get().asFile
 						logFile.parentFile.mkdirs()
 						logFile.text = outputText
@@ -625,8 +654,10 @@ def registerSmokeTasks = { List<String> profiles, String taskPrefix, String buil
 						if (exitValue != 0) {
 							throw new GradleException("Smoke test ${taskName} failed with exit code ${exitValue}. Log: ${logFile}")
 						}
-						if (!outputText.contains(installSet.passMarker)) {
-							throw new GradleException("Smoke test ${taskName} did not print ${installSet.passMarker}. Log: ${logFile}")
+						if (digest() != beforeLaunch || !outputText.contains('commandsExecuted=true functionalAssertions=true') ||
+								!outputText.contains("gameVersion=$gameVersion releaseProfile=$profileId ") ||
+								!outputText.contains(installSet.passMarker)) {
+							throw new GradleException("Smoke test ${taskName} failed artifact or functional checks. Log: ${logFile}")
 						}
 					}
 				}
@@ -877,7 +908,9 @@ def writeModrinthUploadPlan = { List<Map> plans ->
 				game_versions    : plan.gameVersions,
 				loaders          : plan.data.loaders,
 				jar              : plan.jar.absolutePath,
-				dependency_count : plan.data.dependencies.size()
+				dependency_count : plan.data.dependencies.size(),
+				data             : plan.data,
+				sha512           : MessageDigest.getInstance('SHA-512').digest(plan.jar.bytes).encodeHex().toString()
 		]
 	}
 	planFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(printablePlans))

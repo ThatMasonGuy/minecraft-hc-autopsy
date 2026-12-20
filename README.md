@@ -1,7 +1,7 @@
 # HC Autopsy
 
 HC Autopsy tracks Hardcore Minecraft deaths, player stats, leaderboards, and run
-history on a dedicated Fabric server. Players do not need a client install.
+history on a dedicated Fabric or NeoForge server. Players do not need a client install.
 
 It treats the first death in a world as a wipe event, captures full player stat
 snapshots, stores run metadata to disk, and builds lifetime aggregates so you
@@ -15,7 +15,8 @@ can answer questions like:
 
 - **HC Autopsy:** [Modrinth](https://modrinth.com/mod/hc-autopsy/versions) · [CurseForge](https://www.curseforge.com/minecraft/mc-mods/hc-autopsy/files)
 
-Choose the Fabric file for your exact Minecraft Java Edition version. Stable `26.3` and `26.4` are supported.
+Choose the file for your dedicated server's loader and exact Minecraft version.
+Starting with 1.5.0, HC Autopsy supports both Fabric and NeoForge.
 
 ## Features
 
@@ -34,25 +35,29 @@ Choose the Fabric file for your exact Minecraft Java Edition version. Stable `26
 - Supports optional Discord webhook notifications with wipe summaries and
   category-colored post-wipe leaderboards
 
-## Supported Environment
+## Supported environment for 1.5.0
 
-- Minecraft: Stable `26.3` and `26.4` supported; see the Files/Versions pages for older builds.
-- Fabric Loader: profile-derived
-- Fabric API: required
-- Java: `25+` for Minecraft `26.x`
-- Primary install: dedicated Fabric server
-- Target environment: server-only
+Both loaders support stable Minecraft releases only. Snapshots, pre-releases
+and release candidates are excluded.
 
-The default local development profile remains `1.21.11`.
+| Dedicated server | Minecraft Java Edition | Extra mod |
+| --- | --- | --- |
+| Fabric | 1.20 through 1.21.11 | Fabric API |
+| Fabric | 26.1 through 26.4.1 | Fabric API |
+| NeoForge | 1.20.2 through 26.4.1 | None |
+
+Use Java 17 through Minecraft 1.20.4, Java 21 from 1.20.5 through
+1.21.11 and Java 25 for 26.x. Some releases only have beta NeoForge
+builds. Check the [exact loader pins](modules/neoforge/profiles.json).
 
 ## Installation
 
-1. Install Fabric Loader for your Minecraft version.
-2. Install the matching Fabric API in the server `mods` folder.
-3. Place the HC Autopsy jar in the server `mods` folder.
-4. Launch the server once to generate the config file.
-5. Optionally configure a Discord webhook in the HC Autopsy app-data
-   `config.json`.
+1. Install the dedicated server with your chosen loader. On Fabric, also
+   install the matching Fabric API in the server's `mods` directory.
+2. Put just the matching HC Autopsy server jar in `mods`. Players can
+   join with vanilla clients.
+3. Start the server to create the config. Optionally set a Discord webhook
+   in the app-data `config.json`.
 
 ## How Tracking Works
 
@@ -235,63 +240,50 @@ are intentionally ignored.
 
 ## Development
 
-Show the active Minecraft profile:
+The default Fabric profile is 1.21.11. Use the root wrapper with Java 25 and
+JDKs 17, 21 and 25 available. The root Gradle tasks below cover Fabric.
+The [NeoForge guide](gradle/neoforge-porting.md) covers the separate
+ModDevGradle build and installed servers. Both compile `src/main/java`. Test
+observers are separate jars. Only the file for the selected loader and
+game under `build/release/<profile_id>/` belongs on the server.
+
+Run the fast build and offline checks used on pushes and PRs with Python 3.11+.
+
+```powershell
+python -B -m unittest discover -s scripts
+.\gradlew.bat buildAllVersions verifySmokeTestMatrix --no-daemon --console=plain
+.\gradlew.bat -p modules/neoforge build installedTestJar -Pneo_release=true "-Pneo_profile=1.20.2-26.4.1" --project-cache-dir .gradle/neo-build --no-daemon --console=plain
+```
+
+For a single Fabric version, inspect the active profile, build it and run a
+focused dedicated-server test. The final command below runs every supported
+Fabric server and creates the local Modrinth plan.
 
 ```powershell
 .\gradlew.bat printVersionProfile --no-daemon --console=plain
-```
-
-Build the default profile with Gradle:
-
-```powershell
-.\gradlew.bat build --no-daemon --console=plain
-```
-
-Build and collect the active profile release jar:
-
-```powershell
 .\gradlew.bat buildRelease --no-daemon --console=plain
-```
-
-Run the supported dedicated-server smoke gate:
-
-```powershell
-.\gradlew.bat smokeTestSupportedServers --no-daemon --console=plain
-```
-
-Run a selected smoke launch:
-
-```powershell
 .\gradlew.bat smokeTestSelectedServers "-Phcautopsy_smoke_profiles=1.20-1.21.11" "-Phcautopsy_smoke_game_versions=1.21.11" --no-daemon --console=plain
-```
-
-Dry-run the supported-profile Modrinth upload plan without publishing:
-
-```powershell
 .\gradlew.bat publishModrinthDryRun --no-daemon --console=plain
 ```
 
-The current normal jar is written under:
+The [manual release workflow](gradle/modrinth-publishing.md) runs both
+loaders on every exact server, checks the tested files and prepares Modrinth
+and CurseForge plans. Its default mode is a dry run. Candidate profiles and
+test fixtures stay out of uploads. The [listing commands](gradle/modrinth-project-pages.md)
+compare public copy separately and default to read-only.
 
-```text
-build/libs/
+```powershell
+python -B scripts/sync_modrinth_page.py
+python -B scripts/sync_curseforge_page.py
 ```
-
-Profile release jars are collected under:
-
-```text
-build/release/<profile_id>/
-```
-
-The multi-version pipeline builds, smoke-tests, and dry-runs Modrinth upload
-plans for the supported profiles. Candidate profiles should stay unpublished
-until every exact claimed Minecraft runtime has a passing dedicated-server
-smoke record.
 
 ## Project Structure
 
-- `src/main/java/tempeststudios/hcautopsy/HCAutopsy.java` - mod entrypoint and
-  event wiring
+- `scripts/` - stock client tests, publishing and listing commands
+- `src/smoke/java/` - shared server assertions for the two test observers
+- `modules/neoforge/` - NeoForge entrypoint, packaging and test launcher
+- `src/fabric/java/` - Fabric entrypoint and event wiring
+- `src/main/java/tempeststudios/hcautopsy/HCAutopsy.java` - shared initialization and server callbacks
 - `src/main/java/tempeststudios/hcautopsy/lifecycle/RunManager.java` - run
   lifecycle and wipe orchestration
 - `src/main/java/tempeststudios/hcautopsy/mixin/ServerPlayerMixin.java` -
@@ -316,8 +308,8 @@ smoke record.
 - `gradle/version-profiles/README.md` - profile metadata model
 - `gradle/smoke-tests.md` - launcher smoke-test gate
 - `gradle/modrinth-publishing.md` - guarded publishing rules
-- `gradle/modrinth-project-pages.md` - source copy for the Modrinth summary and
-  description page
+- `gradle/modrinth-project-pages.md` - public copy and sync guide for both stores
+- `gradle/neoforge-porting.md` - installed server tests and the shared NeoForge jar
 
 ## License
 

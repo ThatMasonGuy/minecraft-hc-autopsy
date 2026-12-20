@@ -1,3 +1,8 @@
+__pycache__/
+
+# Local game logs produced by JUnit
+/logs/
+
 # gradle
 
 .gradle/
@@ -38,6 +43,11 @@ hs_err_*.log
 replay_*.log
 *.hprof
 *.jfr
+
+# Python verification and downloaded release artifacts
+__pycache__/
+/validated/
+/release-report/
 
 # env
 .env
