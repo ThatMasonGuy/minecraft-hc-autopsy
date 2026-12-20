@@ -5,6 +5,11 @@ release notes in `gradle/release-notes/<mod_version>.md`.
 
 ## Unreleased
 
+- Limited 1.5.0 to stable Minecraft releases. Derived both Fabric jars' exact
+  predicates from their game lists, retired snapshot and pre-release profiles,
+  removed the CurseForge exception and added rejection tests. Kept NeoForge
+  beta pins where required for stable games.
+
 - Recorded the successful 1.5.0 two-store rehearsal at 3f4f5bf with exact pins, 51 server results, matching Windows and Linux bytes, six plans and no uploads.
 
 - Added an empty NeoForge login control and recorded stock-client and legacy storage results. Disclosed intermittent vanilla logins on NeoForge 26.4.1.3-beta.

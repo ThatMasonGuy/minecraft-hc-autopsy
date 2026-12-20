@@ -26,14 +26,13 @@ rehearsal. Set `release_profiles` to a comma-separated selection if needed.
 | Selector | Modrinth suffix | Games |
 | --- | --- | --- |
 | `1.20-1.21.11` | `+mc1.20-1.21.11` | 19 stable Fabric |
-| `26.1-26.4.1` | `+mc26.1-26.4.1` | 7 stable Fabric plus 26.3-snapshot-1 |
+| `26.1-26.4.1` | `+mc26.1-26.4.1` | 7 stable Fabric |
 | `neoforge-1.20.2-26.4.1` | `+neoforge-mc1.20.2-26.4.1` | 24 stable NeoForge |
 
-The [first catalog check](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50612951262)
-found no CurseForge ID for `26.3-snapshot-1`. Only that historical snapshot
-may be absent from the Fabric file's CurseForge labels. Keep it in the
-Modrinth plan and server gate. Never substitute a nearby version. If the
-exact ID becomes available, the publisher will include it automatically.
+Use the same exact stable Minecraft releases on both stores. The publisher
+rejects prerelease games and missing or ambiguous CurseForge labels before
+building. The upload channel applies to the mod itself. A beta NeoForge
+pin does not change the release status of the Minecraft game.
 
 The legacy `release_profile` input always selects one supported Fabric profile
 for Modrinth only. Leave it blank when using the new inputs. Candidates and
@@ -55,7 +54,7 @@ duplicate or unknown names are rejected. `version_type` accepts `release`
    `release-report-<attempt>`. CurseForge adds the range to Fabric filenames.
    Confirm the real upload step was skipped and no receipt exists in a rehearsal.
 
-## Verified rehearsal on 2026-12-20
+## Prior rehearsal before the stable-only change
 
 [Run 50613037769](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50613037769)
 used 3f4f5bf with both destinations, all three selectors and dry_run=true.

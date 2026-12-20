@@ -14,7 +14,10 @@ game must pass on the same packaged jar. Keep historical probes out of uploads.
    [Fabric Loader](https://meta.fabricmc.net/v2/versions/loader),
    [Fabric API](https://api.modrinth.com/v2/project/P7dR8mSH/version)
    and the [NeoForge catalog](https://maven.neoforged.net/releases/net/neoforged/neoforge/).
-   Document unavailable games, beta-only builds and exact store labels.
+   Use only Minecraft IDs with `type=release` in the Mojang manifest.
+   Exclude snapshots, pre-releases and release candidates. Beta NeoForge
+   builds can serve stable games. Document unavailable games and beta pins.
+   Require all supported labels on both stores.
 3. Reproduce first death, rejection of the second death and restart with
    [two vanilla clients](smoke-tests.md#stock-1211-clients). Inspect chat,
    snapshots, lifetime totals and continuation. Keep test data isolated. If

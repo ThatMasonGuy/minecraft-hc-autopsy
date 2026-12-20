@@ -135,9 +135,11 @@ Examples of major boundaries for this project:
   for the output folder and Modrinth suffix. NeoForge selectors prefix the
   JSON range with `neoforge-` and require `release: true`. Keep runtime-only
   profiles and probes out of release selection. Do not infer new patches.
-- Check both stores' exact labels. Minecraft `26.3-snapshot-1` uses the Fabric
-  predicate `=26.3-alpha.1`. Preserve this Modrinth label and test even when
-  the CurseForge upload catalog does not offer it.
+- Support stable Minecraft releases only. Check new game IDs against Mojang's
+  release manifest. Exclude snapshots, pre-releases and release candidates
+  from profiles, metadata, server tests and both stores. Use exact versions
+  on both loaders and require the same labels on both stores. Beta NeoForge
+  builds are allowed when a stable game requires them.
 - Critical compatibility surfaces are official-name `ServerPlayer#die`,
   `DamageSource` death-message/source/attacker APIs, player UUID/name access,
   server lifecycle events, server play connection events, server command

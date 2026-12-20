@@ -6,6 +6,7 @@ import http.client
 import io
 import json
 import os
+import re
 import secrets
 import subprocess
 import sys
@@ -40,6 +41,12 @@ def profiles(config, selected):
             raise ValueError(f"Invalid NeoForge profile {key}")
         supported[key] = dict(profile, loader="neoforge", java_version=profile["java"], profile_id=key, range=label,
                               modrinth_game_versions=",".join(profile["runtimes"]))
+    for name, profile in supported.items():
+        games = profile["modrinth_game_versions"].split(",")
+        anchor = profile["minecraft_version"] if profile["loader"] == "fabric" else profile["anchor"]
+        if (anchor not in games or len(set(games)) != len(games)
+                or any(not re.fullmatch(r"[0-9]+(?:\.[0-9]+){1,2}", game) for game in games)):
+            raise ValueError(f"Expected distinct stable Minecraft releases including {anchor} for {name}")
     names = [s.strip() for s in selected.split(",")] if selected.strip() else list(supported)
     if len(names) != len(set(names)) or not set(names) <= supported.keys():
         raise ValueError(f"Select each supported profile at most once from {list(supported)}")
@@ -92,20 +99,14 @@ def curseforge_ids(catalog, versions, loaders=("fabric",)):
             raise ValueError(f"Ambiguous CurseForge label {name}")
         found[name] = int(item["id"])
     missing = labels - found.keys()
-    # The historical Fabric snapshot has no matching upload label (run 50612951262).
-    if missing == {"26.3-snapshot-1"} and "fabric" in loaders and "26.3" in found:
-        print("CurseForge has no 26.3-snapshot-1 label. Retaining it in Fabric tests and on Modrinth.")
-    elif missing:
+    if missing:
         raise ValueError(f"Missing CurseForge labels {sorted(missing)}")
     return found
 
 
 def curseforge_metadata(data, ids, fabric_api_id, profile):
     [loader] = data["loaders"]
-    games = data["game_versions"]
-    if loader == "fabric" and "26.3" in games and "26.3-snapshot-1" not in ids:
-        games = [game for game in games if game != "26.3-snapshot-1"]
-    labels = [*games, LOADERS[loader], "Server"]
+    labels = [*data["game_versions"], LOADERS[loader], "Server"]
     display = profile if loader == "fabric" else f"NeoForge {profile.removeprefix('neoforge-')}"
     metadata = {
         "displayName": f"HC Autopsy {data['version_number'].split('+')[0]} ({display})",
@@ -166,9 +167,7 @@ def verify_fabric(version, profile, jar, folder):
     pid = profile["profile_id"]
     games = profile["modrinth_game_versions"].split(",")
     pins = {game: properties(f"gradle/version-profiles/{game}.properties") for game in games}
-    predicate = profile["minecraft_dependency"]
-    if predicate == "exact":
-        predicate = ["=" + (pins[g]["minecraft_dependency"] if "-snapshot-" in g else g) for g in games]
+    predicate = ["=" + game for game in games]
     with zipfile.ZipFile(io.BytesIO(jar)) as archive:
         verify_common(archive, profile, "HCAutopsyFabric")
         meta = json.loads(archive.read("fabric.mod.json"))

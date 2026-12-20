@@ -51,7 +51,7 @@ class PublishingTest(unittest.TestCase):
                 "entrypoints": {"main": ["tempeststudios.hcautopsy.HCAutopsyFabric"]},
                 "mixins": ["hc-autopsy.mixins.json"],
                 "depends": {"java": ">=25", "fabric-api": "*", "fabricloader": ">=" + p["loader_version"],
-                            "minecraft": ["=" + g.replace("-snapshot-", "-alpha.") for g in self.games]}}))
+                            "minecraft": ["=" + g for g in self.games]}}))
         self.content = jar.read_bytes()
         for game in self.games:
             pins = publish.properties(f"gradle/version-profiles/{game}.properties")
@@ -234,16 +234,42 @@ class PublishingTest(unittest.TestCase):
                              [f"Published modrinth {self.pid} ID ok"])
         self.assertEqual(request.call_count, 3)
 
-    def test_only_historical_snapshot_may_lack_a_curseforge_label(self):
-        catalog = [dict(id=n, name=name, gameVersionTypeID=83806)
-                   for name, n in self.ids.items() if name != "26.3-snapshot-1"]
-        with contextlib.redirect_stdout(io.StringIO()):
-            ids = publish.curseforge_ids(catalog, self.games)
-        meta = publish.curseforge_metadata(self.data, ids, "306612", self.pid)
-        self.assertEqual(set(meta["gameVersions"]), set(ids.values()))
-        self.assertEqual(len(meta["gameVersions"]), 7 + 2)
-        self.assertIn("26.3-snapshot-1", self.data["game_versions"])
+    def test_prerelease_game_ids_cannot_enter_either_loader(self):
+        for game in ("24w33a", "26.3-snapshot-1", "26.3-alpha.1", "26.2-pre-3", "1.21.11-rc1"):
+            fabric = dict(self.selection[self.name], modrinth_game_versions="26.2," + game)
+            with self.subTest(loader="fabric", game=game), patch("publish.properties", return_value=fabric):
+                with self.assertRaisesRegex(ValueError, "stable Minecraft"):
+                    publish.profiles(self.config, "")
+            neo = {"probe": {"release": True, "anchor": "1.21.1", "java": 17,
+                             "runtimes": {"1.21.1": "21.1.268", game: "26.4.1.3-beta"}}}
+            with self.subTest(loader="neoforge", game=game), patch.object(
+                    Path, "read_bytes", return_value=json.dumps(neo).encode()):
+                with self.assertRaisesRegex(ValueError, "stable Minecraft"):
+                    publish.profiles(self.config, "")
+
+    def test_stable_games_have_the_same_store_and_smoke_coverage(self):
+        matrix = json.loads(Path("gradle/smoke-tests.json").read_bytes())["profiles"]
+        for profile in publish.profiles(self.config, "").values():
+            games = profile["modrinth_game_versions"].split(",")
+            self.assertEqual(set(games), set(matrix[profile["profile_id"]]["game_versions"]))
+        self.assertEqual(self.games, ["26.1", "26.1.1", "26.1.2", "26.2", "26.3", "26.4", "26.4.1"])
+        catalog = [dict(id=n, name=name, gameVersionTypeID=83806) for name, n in self.ids.items()]
         with self.assertRaisesRegex(ValueError, "Missing"):
-            publish.curseforge_ids(catalog[1:], self.games)
-        with self.assertRaisesRegex(ValueError, "Ambiguous"):
-            publish.curseforge_ids(catalog + catalog[:1], self.games)
+            publish.curseforge_ids(catalog, [*self.games, "26.3-snapshot-1"])
+        data = publish.curseforge_metadata(self.data, self.ids, "306612", self.pid)
+        self.assertEqual(data["gameVersions"], [self.ids[g] for g in [*self.games, "Fabric", "Server"]])
+
+    def test_rejects_legacy_ranges_and_extra_snapshot_predicates(self):
+        profile = self.selection[self.name]
+        for predicate in (">=26.1 <=26.4.1", ["=" + g for g in self.games] + ["=26.3-alpha.1"]):
+            result = io.BytesIO()
+            with zipfile.ZipFile(io.BytesIO(self.content)) as original, zipfile.ZipFile(result, "w") as output:
+                for name in original.namelist():
+                    data = original.read(name)
+                    if name == "fabric.mod.json":
+                        meta = json.loads(data)
+                        meta["depends"]["minecraft"] = predicate
+                        data = json.dumps(meta)
+                    output.writestr(name, data)
+            with self.assertRaisesRegex(ValueError, "Wrong Fabric metadata"):
+                publish.verify_fabric(self.config["mod_version"], profile, result.getvalue(), self.root)

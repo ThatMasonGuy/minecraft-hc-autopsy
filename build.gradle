@@ -40,6 +40,16 @@ def listProperty = { String key, String defaultValue ->
 			.collect { it.trim() }
 			.findAll { !it.isEmpty() }
 }
+// One stable game list drives the jar, smoke launches and both stores.
+def profileGameVersionsFor = { Properties profile ->
+	def anchor = profile.getProperty('minecraft_version').trim()
+	def games = (profile.getProperty('modrinth_game_versions') ?: anchor).split(',', -1).collect { it.trim() }
+	if (!games.contains(anchor) || games.toSet().size() != games.size() ||
+			games.any { !(it ==~ /[0-9]+(\.[0-9]+){1,2}/) }) {
+		throw new GradleException("Expected distinct stable Minecraft releases including $anchor, got $games")
+	}
+	return games
+}
 def selectedMinecraftVersion = versionProfile.getProperty('minecraft_version').trim()
 
 ext.minecraft_version_profile = versionProfileName
@@ -49,18 +59,9 @@ ext.loader_version = versionProfile.getProperty('loader_version').trim()
 ext.loom_version = versionProfile.getProperty('loom_version').trim()
 ext.fabric_api_version = versionProfile.getProperty('fabric_api_version').trim()
 ext.target_java_version = versionProfile.getProperty('java_version') as int
-def dependencyRule = profileProperty('minecraft_dependency', "~${selectedMinecraftVersion}")
 ext.compat_group = profileProperty('compat_group', minecraft_version_profile_id)
-ext.modrinth_game_versions = profileProperty('modrinth_game_versions', selectedMinecraftVersion)
-		.split(',')
-		.collect { it.trim() }
-		.findAll { !it.isEmpty() }
-ext.minecraft_dependency = dependencyRule == 'exact'
-		? modrinth_game_versions.collect { game ->
-			// Fabric normalizes the historic Modrinth snapshot label.
-			'=' + (game == '26.3-snapshot-1' ? '26.3-alpha.1' : game)
-		}
-		: dependencyRule
+ext.modrinth_game_versions = profileGameVersionsFor(versionProfile)
+ext.minecraft_dependency = modrinth_game_versions.collect { '=' + it }
 ext.unobfuscated_minecraft = profileProperty('unobfuscated_minecraft', 'false').toBoolean()
 ext.loom_plugin_id = unobfuscated_minecraft ? 'net.fabricmc.fabric-loom' : 'net.fabricmc.fabric-loom-remap'
 ext.fabric_dependency_configuration = unobfuscated_minecraft ? 'implementation' : 'modImplementation'
@@ -229,15 +230,6 @@ def loadVersionProfile = { String profileName ->
 def profileIdFor = { String profileName, Properties profile ->
 	def value = profile.getProperty('profile_id')
 	return value != null && !value.isBlank() ? value.trim() : profileName
-}
-
-def profileGameVersionsFor = { Properties profile ->
-	def selectedVersion = profile.getProperty('minecraft_version')
-	def value = profile.getProperty('modrinth_game_versions') ?: selectedVersion
-	return value.toString()
-			.split(',')
-			.collect { it.trim() }
-			.findAll { !it.isEmpty() }
 }
 
 def safeTaskSuffix = { String value ->
@@ -500,8 +492,12 @@ tasks.register('verifySmokeTestMatrix') {
 				throw new GradleException("Smoke-test matrix is missing required profile '${profileId}'.")
 			}
 
-			profileGameVersionsFor(profile).each { gameVersion ->
-				def result = smokeProfile.game_versions ? smokeProfile.game_versions[gameVersion] : null
+			def games = profileGameVersionsFor(profile)
+			if (smokeProfile.game_versions?.keySet() != games.toSet()) {
+				throw new GradleException("Smoke-test matrix must match the exact stable games for $profileId.")
+			}
+			games.each { gameVersion ->
+				def result = smokeProfile.game_versions[gameVersion]
 				if (!result) {
 					throw new GradleException("Smoke-test matrix is missing required ${profileId} / ${gameVersion}.")
 				}

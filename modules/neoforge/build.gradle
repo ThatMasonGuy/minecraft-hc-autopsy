@@ -15,6 +15,10 @@ def profile = profiles[neo_profile]
 if (!profile || !profile.runtimes[profile.anchor]) {
     throw new GradleException("Unknown or incomplete NeoForge profile ${neo_profile}. Choose from ${profiles.keySet()}")
 }
+// Only Minecraft game IDs need to be stable. NeoForge pins may be beta builds.
+if (profile.runtimes.keySet().any { !(it ==~ /[0-9]+(\.[0-9]+){1,2}/) }) {
+    throw new GradleException("Expected stable Minecraft releases in NeoForge profile $neo_profile")
+}
 def anchor = profile.anchor
 def legacyGames = ['1.20.2', '1.20.3', '1.20.4']
 def oldToml = profile.runtimes.keySet().intersect(legacyGames)

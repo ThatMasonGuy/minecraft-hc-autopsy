@@ -38,11 +38,14 @@ are Fabric 1.4.2. This branch prepares 1.5.0, including NeoForge and Minecraft
 
 ## Supported environment for 1.5.0
 
+Both loaders support stable Minecraft releases only. Snapshots, pre-releases
+and release candidates are excluded.
+
 | Dedicated server | Minecraft Java Edition | Extra mod |
 | --- | --- | --- |
 | Fabric | 1.20 through 1.21.11 | Fabric API |
-| Fabric | 26.1 through 26.4.1, plus 26.3 Snapshot 1 | Fabric API |
-| NeoForge | 1.20.2 through 26.4.1, stable games only | None |
+| Fabric | 26.1 through 26.4.1 | Fabric API |
+| NeoForge | 1.20.2 through 26.4.1 | None |
 
 Use Java 17 through Minecraft 1.20.4, Java 21 from 1.20.5 through
 1.21.11 and Java 25 for 26.x. Some releases only have beta NeoForge

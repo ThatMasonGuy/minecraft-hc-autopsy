@@ -83,6 +83,12 @@ the packaged metadata and checks the file hashes before producing store plans.
 
 ## 1.5.0 release rehearsal
 
+The stable-only matrix covers 19 and 7 Fabric games plus 24 NeoForge games.
+Only stable Minecraft game IDs are allowed. The previous 51-launch rehearsal
+below is historical and its Fabric hashes are superseded.
+
+### Earlier rehearsal including a snapshot
+
 The [both-store dry run](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50613037769)
 on 2026-12-20 at `3f4f5bf7c0a00e7378b2b8a8fd6d591dce6cfdb0` passed.
 The [19-game Fabric job](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50613037769/job/156173525446),

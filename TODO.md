@@ -6,17 +6,18 @@ Branch `codex/hc-autopsy-multiloader` started at `7c6dd7b`. This is an
 unreleased minor version for NeoForge support. Published files remain
 Fabric 1.4.2. No merge, live metadata edit, upload, tag or release.
 
-- [Both-store dry run](https://github.com/ThatMasonGuy/minecraft-hc-autopsy/actions/runs/50613037769)
-  at `3f4f5bf` passed 27 Fabric and 24 NeoForge dedicated launches. Verified
-  all downloaded logs, matching local/hosted bytes and six plans, skipped
-  upload and no receipts. Later changes isolate imports for the listing
-  CLI, add tests, evidence and docs. Rechecked the downloaded artifacts
-  with the final publisher. [Hashes and steps](gradle/smoke-tests.md#150-release-rehearsal).
-- [Compatibility](COMPATIBILITY.md) records 10 beta pins and the sole absent
-  CurseForge label, `26.3-snapshot-1`. All four stock multiplayer scenarios
-  completed. Keep the NeoForge 26.4.1 login warning. Three attempts failed
-  before the second join. An empty install also failed during configuration.
-  The fourth modded attempt passed with no reconnects. Recheck a new pin.
+- The active profiles cover stable Minecraft releases only. Both Fabric jars
+  declare exact game lists (19 and 7). NeoForge retains all 24 stable games,
+  including 10 that use beta loader pins. The published 1.4.2 files and
+  historical records are unchanged.
+- Removed the snapshot and pre-release profiles, Fabric's snapshot alias
+  and the CurseForge label exception. Both stores now require the same IDs.
+  Both builds, the matrix check and 53 offline tests passed. Next verify
+  50 dedicated launches and the six store plans. The 51-launch dry run at
+  `3f4f5bf` and its hashes predate these Fabric metadata changes.
+- Keep the [NeoForge login caveat](COMPATIBILITY.md#known-neoforge-login-issue).
+  All four previous multiplayer scenarios completed. The second vanilla player
+  also disconnected during configuration on an empty 26.4.1.3-beta server.
 - [Publishing](gradle/modrinth-publishing.md) and
   [listing CLI](gradle/modrinth-project-pages.md) are independent. Both
   public read checks matched the original Fabric wording. All writes were
