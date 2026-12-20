@@ -2,7 +2,7 @@
 
 This directory contains the multi-version profile metadata used by Gradle.
 The default local development profile is `1.21.11`; supported release profiles
-are `1.20-1.21.11` and `26.1-26.3-snapshot-1`.
+are `1.20-1.21.11`, `26.1-26.3-snapshot-1` and `26.3-26.4`.
 
 ## Goal
 
@@ -27,22 +27,20 @@ The current `gradle.properties` model uses:
 
 ```properties
 minecraft_version_profile=1.21.11
-supported_minecraft_version_profiles=1.20-1.21.11,26.1-26.3-snapshot-1
-candidate_minecraft_version_profiles=26.3-26.4
+supported_minecraft_version_profiles=1.20-1.21.11,26.1-26.3-snapshot-1,26.3-26.4
+candidate_minecraft_version_profiles=26.1-26.4.1
 ```
 
 Only keep a profile supported while it builds, verifies metadata, passes binary
 runtime checks, and has passing launcher smoke records for every listed game
 version.
 
-Candidate profiles should start as broad as honestly possible. The promoted
-supported list is `1.20-1.21.11,26.1-26.3-snapshot-1`; both profiles pass local
-`buildRelease` compile probes, release-jar metadata probes, and
-dedicated-server smoke validation. Donor split profiles such as
-`1.20-1.20.4` and `1.20.5-1.21.10`, plus the cleaner `1.20.5-1.21.11`
-fallback, are probes, not the target shape for HC Autopsy. Split a profile
-only after binary runtime checks, dependency metadata, or smoke tests prove
-that one jar cannot honestly cover the proposed range.
+The 26.1-26.4.1 candidate compiles once against 26.2. Set
+`minecraft_dependency=exact` for the list of Fabric equality predicates
+derived from the exact store labels. The previously released 26.3-snapshot-1
+maps to 26.3-alpha.1 for Fabric only. An intervening snapshot is outside the
+list. Require fresh smoke evidence for the combined file before promotion.
+See the [NeoForge guide](../neoforge-porting.md) for its independent build.
 
 ## Profile Fields
 
@@ -107,7 +105,7 @@ Build every supported profile:
 profiles plus any configured candidate profiles. Passing that task is still a
 compile/package gate, not a runtime promotion signal.
 
-After smoke support exists:
+Run the dedicated server gates with
 
 ```powershell
 .\gradlew.bat verifySmokeTestMatrix

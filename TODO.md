@@ -1,5 +1,14 @@
 # HC Autopsy TODO
 
+## Combined Fabric candidate
+
+The 26.2 anchor generates one exact predicate list for seven stable 26.x
+versions and the previously shipped snapshot. The supported builds, matrix
+check and candidate metadata passed. The same candidate passed 26.1,
+26.1.1 and 26.1.2. The full run is in progress and all rows are pending
+until verified. Each exact log records the tested SHA-512. Next finish
+both exact matrices before promoting anything.
+
 ## NeoForge overlap verified
 
 The standalone 1.21.1 candidate passed 26 tests, jar verification and the

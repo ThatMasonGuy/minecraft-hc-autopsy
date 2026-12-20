@@ -79,7 +79,16 @@ Current supported smoke status:
   GitHub Actions Modrinth publish run `28090111826` on 2026-06-24 with
   `commandsExecuted=true`.
 
-Current candidate smoke status:
+Candidate verification
+
+The proposed combined 26.1-26.4.1 Fabric jar must pass all seven stable
+games plus 26.3-snapshot-1. Every exact run checks the SHA-512 of the mod
+before and after launch and records its runtime pins with the hash in
+HC_AUTOPSY_ARTIFACT. A pass also requires the expected profile and game,
+the command checks and functional assertions. The 26.4.1 runtime uses
+Loader 0.20.1, Fabric API 0.170.0+26.4.1 and Java 25.
+
+Earlier promotion
 
 - `26.3-26.4`: both exact dedicated-server runs passed with the packaged Gradle release jar, including functional assertions and clean shutdown (GitHub Actions run 48699684397, December 11, 2026).
 

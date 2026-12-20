@@ -182,6 +182,35 @@
           "method": "GitHub Actions candidate smoke validation run 48699684397"
         }
       }
+    },
+    "26.1-26.4.1": {
+      "profile_id": "26.1-26.4.1",
+      "game_versions": {
+        "26.1": {
+          "status": "pending"
+        },
+        "26.1.1": {
+          "status": "pending"
+        },
+        "26.1.2": {
+          "status": "pending"
+        },
+        "26.2": {
+          "status": "pending"
+        },
+        "26.3-snapshot-1": {
+          "status": "pending"
+        },
+        "26.3": {
+          "status": "pending"
+        },
+        "26.4": {
+          "status": "pending"
+        },
+        "26.4.1": {
+          "status": "pending"
+        }
+      }
     }
   }
 }

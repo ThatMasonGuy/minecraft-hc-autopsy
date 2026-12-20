@@ -5,6 +5,8 @@ release notes in `gradle/release-notes/<mod_version>.md`.
 
 ## Unreleased
 
+- Add a combined 26.x Fabric candidate, exact 26.4.1 runtime and per-launch jar hash checks.
+
 - Build a server-only NeoForge 1.21.1 prototype from shared code and verify a two-client wipe through restart.
 
 - Isolate Fabric callbacks and move smoke fixtures out of the server mod jar.
